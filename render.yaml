@@ -38,3 +38,7 @@ services:
         value: /app/data/uploads
       - key: DEMO_DATA_DIR
         value: /app/data/demo
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini

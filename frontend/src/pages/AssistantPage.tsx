@@ -14,6 +14,8 @@ interface AssistantAnswer {
   rows: Record<string, unknown>[];
   data_source_note: string;
   dataset_is_demo: boolean;
+  llm_enhanced?: boolean;
+  llm_model?: string | null;
   suggestions: string[];
 }
 
@@ -152,6 +154,9 @@ export function AssistantPage() {
                 </p>
                 <div className="flex items-center gap-2">
                   <Badge variant="brand">{item.intent}</Badge>
+                  <Badge variant={item.llm_enhanced ? "success" : "neutral"}>
+                    {item.llm_enhanced ? `SQL + ${item.llm_model ?? "OPENAI"}` : "VERIFIED SQL"}
+                  </Badge>
                   <button
                     type="button"
                     onClick={() => setShowSql((s) => ({ ...s, [idx]: !s[idx] }))}

@@ -5,10 +5,16 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.schemas.assistant_reports import AssistantAnswerResponse
 from app.services.common import get_dataset_or_404
 from app.services.customer_service import list_customer_rfm
 from app.services.financial_inventory_service import get_financial_summary, get_inventory_summary
+from app.services.openai_service import (
+    generate_readonly_sql,
+    is_openai_enabled,
+    synthesize_grounded_answer,
+)
 
 SUGGESTED_QUESTIONS = [
     "Which region generated the highest revenue?",
@@ -36,7 +42,34 @@ def _extract_top_n(q: str, default: int = 5) -> int:
     return default
 
 
+def _maybe_enhance(response: AssistantAnswerResponse) -> AssistantAnswerResponse:
+    """Optionally synthesize a grounded narrative using OpenAI when OPENAI_API_KEY is set."""
+    if not is_openai_enabled() or not response.rows:
+        return response
+    enhanced = synthesize_grounded_answer(
+        question=response.question,
+        rows=response.rows,
+        fallback_answer=response.answer,
+    )
+    if enhanced:
+        response.answer = enhanced
+        response.llm_enhanced = True
+        response.llm_model = get_settings().OPENAI_MODEL
+    return response
+
+
 def answer_question(
+    db: Session,
+    dataset_id: uuid.UUID,
+    question: str,
+) -> AssistantAnswerResponse:
+    res = _route_answer(db=db, dataset_id=dataset_id, question=question)
+    if res.llm_enhanced:
+        return res
+    return _maybe_enhance(res)
+
+
+def _route_answer(
     db: Session,
     dataset_id: uuid.UUID,
     question: str,
@@ -448,7 +481,39 @@ def answer_question(
             suggestions=SUGGESTED_QUESTIONS[:4],
         )
 
-    # 7. Default / Financial summary (revenue, profit, margin, expenses)
+    # 7. Optional OpenAI safe read-only text-to-SQL for custom questions
+    if is_openai_enabled() and not any(
+        k in q for k in ("revenue", "profit", "margin", "expense", "opex", "summary", "overview", "pnl", "p&l")
+    ):
+        custom_sql = generate_readonly_sql(q_raw)
+        if custom_sql:
+            try:
+                res_rows = db.execute(text(custom_sql), {"dataset_id": did}).mappings().all()
+                rows = [{k: str(v) if not isinstance(v, (int, float, bool, type(None))) else v for k, v in dict(r).items()} for r in res_rows]
+                cols = list(rows[0].keys()) if rows else []
+                baseline = (
+                    f"Executed a verified read-only PostgreSQL query returning **{len(rows)}** row(s)."
+                    if rows
+                    else "The verified query returned 0 matching rows for this dataset."
+                )
+                narrative = synthesize_grounded_answer(q_raw, rows, baseline) if rows else baseline
+                return AssistantAnswerResponse(
+                    question=q_raw,
+                    intent="openai_verified_sql",
+                    answer=narrative or baseline,
+                    sql_executed=custom_sql,
+                    columns=cols,
+                    rows=rows,
+                    data_source_note=demo_note,
+                    dataset_is_demo=dataset.is_demo,
+                    llm_enhanced=bool(narrative),
+                    llm_model=get_settings().OPENAI_MODEL if narrative else None,
+                    suggestions=SUGGESTED_QUESTIONS[:4],
+                )
+            except Exception:
+                db.rollback()
+
+    # 8. Default / Financial summary (revenue, profit, margin, expenses)
     fin = get_financial_summary(db, dataset_id)
     rows = [
         {"metric": "Gross Revenue", "value": f"${fin.gross_revenue:,.2f}"},

@@ -21,6 +21,8 @@ class AssistantAnswerResponse(BaseModel):
     rows: list[dict[str, Any]]
     data_source_note: str
     dataset_is_demo: bool
+    llm_enhanced: bool = False
+    llm_model: str | None = None
     suggestions: list[str] = []
 
 

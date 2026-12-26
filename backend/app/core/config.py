@@ -37,6 +37,10 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
+    # Optional OpenAI enhancement for NL Analytics Assistant (key-free SQL mode when unset)
+    OPENAI_API_KEY: str | None = None
+    OPENAI_MODEL: str = "gpt-4o-mini"
+
     UPLOAD_DIR: str = "../data/uploads"
     DEMO_DATA_DIR: str = "../data/demo"
     MAX_UPLOAD_SIZE_MB: int = 100
