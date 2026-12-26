@@ -43,7 +43,7 @@ export function DataTable<T>({
   onSort,
   search,
   onSearchChange,
-  searchPlaceholder = "Search...",
+  searchPlaceholder = "SEARCH...",
   toolbarExtra,
 }: DataTableProps<T>) {
   const showToolbar = onSearchChange !== undefined || toolbarExtra !== undefined;
@@ -51,16 +51,16 @@ export function DataTable<T>({
   return (
     <div className="surface-card overflow-hidden">
       {showToolbar && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-paper px-4 py-3 dark:border-slate-700 dark:bg-ink-800/70">
           {onSearchChange !== undefined ? (
             <div className="relative w-full max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
               <input
                 type="text"
                 value={search ?? ""}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="input-field py-2 pl-9 text-xs"
+                className="input-field py-1.5 pl-9"
               />
             </div>
           ) : (
@@ -71,9 +71,9 @@ export function DataTable<T>({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+            <tr className="border-b-2 border-ink bg-ink font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-paper dark:border-slate-700 dark:bg-ink-950">
               {columns.map((col) => {
                 const isSorted = sortBy === col.key;
                 return (
@@ -81,10 +81,10 @@ export function DataTable<T>({
                     key={col.key}
                     onClick={col.sortable && onSort ? () => onSort(col.key) : undefined}
                     className={cn(
-                      "whitespace-nowrap px-5 py-3",
+                      "whitespace-nowrap px-4 py-3",
                       col.align === "right" && "text-right",
                       col.align === "center" && "text-center",
-                      col.sortable && onSort && "cursor-pointer select-none hover:text-slate-900 dark:hover:text-white"
+                      col.sortable && onSort && "cursor-pointer select-none hover:bg-sci hover:text-white"
                     )}
                   >
                     <span
@@ -94,23 +94,23 @@ export function DataTable<T>({
                       )}
                     >
                       {col.header}
-                      {col.sortable && isSorted && (sortDir === "asc" ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />)}
+                      {col.sortable && isSorted && (sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                     </span>
                   </th>
                 );
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <tbody className="divide-y divide-hairline font-mono dark:divide-slate-800">
             {loading ? (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-10 text-center text-xs text-slate-500">
-                  Loading records...
+                <td colSpan={columns.length} className="px-4 py-10 text-center text-ink-muted">
+                  QUERYING POSTGRESQL...
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-10 text-center text-xs text-slate-500">
+                <td colSpan={columns.length} className="px-4 py-10 text-center text-ink-muted">
                   {emptyMessage}
                 </td>
               </tr>
@@ -118,13 +118,13 @@ export function DataTable<T>({
               rows.map((row) => (
                 <tr
                   key={rowKey(row)}
-                  className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  className="tabular transition-colors hover:bg-sci-soft/60 dark:hover:bg-sci/15"
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        "whitespace-nowrap px-5 py-3 text-xs text-slate-700 dark:text-slate-300",
+                        "whitespace-nowrap px-4 py-2.5 text-ink-soft dark:text-slate-200",
                         col.align === "right" && "text-right",
                         col.align === "center" && "text-center"
                       )}
@@ -140,26 +140,26 @@ export function DataTable<T>({
       </div>
 
       {onPageChange && totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <div className="flex items-center justify-between border-t-2 border-ink bg-paper px-4 py-2.5 font-mono text-[11px] text-ink-muted dark:border-slate-700 dark:bg-ink-800/70 dark:text-slate-400">
           <span>
-            Page <strong className="text-slate-900 dark:text-white">{page}</strong> of{" "}
-            <strong className="text-slate-900 dark:text-white">{totalPages}</strong>
-            {totalItems !== undefined && ` (${totalItems.toLocaleString()} total)`}
+            PG <strong className="text-ink dark:text-paper">{page}</strong> /{" "}
+            <strong className="text-ink dark:text-paper">{totalPages}</strong>
+            {totalItems !== undefined && ` · ${totalItems.toLocaleString()} ROWS`}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
-              className="btn-secondary px-2.5 py-1.5 text-xs"
+              className="btn-secondary px-2.5 py-1 text-[10px]"
             >
-              <ChevronLeft className="h-3.5 w-3.5" /> Prev
+              <ChevronLeft className="h-3.5 w-3.5" /> PREV
             </button>
             <button
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
-              className="btn-secondary px-2.5 py-1.5 text-xs"
+              className="btn-secondary px-2.5 py-1 text-[10px]"
             >
-              Next <ChevronRight className="h-3.5 w-3.5" />
+              NEXT <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

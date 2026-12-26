@@ -28,7 +28,7 @@ import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
 import { api, extractApiError } from "../lib/api";
-import { CHART_COLORS, formatCurrency, formatDate, formatNumber, formatPct } from "../lib/format";
+import { BRUTAL_TOOLTIP_STYLE, CHART_COLORS, formatCurrency, formatDate, formatNumber, formatPct } from "../lib/format";
 import type { ExecutiveSummary } from "../types/api";
 
 export function ExecutiveDashboardPage() {
@@ -187,6 +187,7 @@ export function ExecutiveDashboardPage() {
 
           {/* Primary trend chart */}
           <ChartCard
+            figure="FIG.01"
             title="Revenue & Gross Profit Trend"
             subtitle="Time-series aggregation queried directly from PostgreSQL orders"
           >
@@ -195,38 +196,32 @@ export function ExecutiveDashboardPage() {
                 <AreaChart data={data.revenue_trend} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#004CFF" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#004CFF" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="profGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#101114" stopOpacity={0.14} />
+                      <stop offset="95%" stopColor="#101114" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                  <XAxis dataKey="period" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                  <CartesianGrid strokeDasharray="2 2" stroke="#DDE1E8" />
+                  <XAxis dataKey="period" tick={{ fontSize: 10, fontFamily: "JetBrains Mono" }} stroke="#101114" />
                   <YAxis
                     tickFormatter={(v) => formatCurrency(v, true)}
-                    tick={{ fontSize: 11 }}
-                    stroke="#94a3b8"
+                    tick={{ fontSize: 10, fontFamily: "JetBrains Mono" }}
+                    stroke="#101114"
                     width={68}
                   />
                   <Tooltip
                     formatter={(value: number, name: string) => [formatCurrency(value), name]}
-                    contentStyle={{
-                      borderRadius: 12,
-                      border: "1px solid #334155",
-                      backgroundColor: "#0f172a",
-                      color: "#f8fafc",
-                      fontSize: 12,
-                    }}
+                    contentStyle={BRUTAL_TOOLTIP_STYLE}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
                   <Area
                     type="monotone"
                     dataKey="revenue"
                     name="Net Revenue"
-                    stroke="#6366f1"
+                    stroke="#004CFF"
                     strokeWidth={2.5}
                     fill="url(#revGrad)"
                   />
@@ -234,7 +229,7 @@ export function ExecutiveDashboardPage() {
                     type="monotone"
                     dataKey="profit"
                     name="Gross Profit"
-                    stroke="#10b981"
+                    stroke="#101114"
                     strokeWidth={2.2}
                     fill="url(#profGrad)"
                   />
@@ -245,37 +240,31 @@ export function ExecutiveDashboardPage() {
 
           {/* Regional & Category */}
           <div className="grid gap-6 xl:grid-cols-2">
-            <ChartCard title="Regional Performance" subtitle="Revenue vs gross profit by region">
+            <ChartCard figure="FIG.02" title="Regional Performance" subtitle="Revenue vs gross profit by region">
               <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.regional_performance} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                    <CartesianGrid strokeDasharray="2 2" stroke="#DDE1E8" />
+                    <XAxis dataKey="name" tick={{ fontSize: 10, fontFamily: "JetBrains Mono" }} stroke="#101114" />
                     <YAxis
                       tickFormatter={(v) => formatCurrency(v, true)}
-                      tick={{ fontSize: 11 }}
-                      stroke="#94a3b8"
+                      tick={{ fontSize: 10, fontFamily: "JetBrains Mono" }}
+                      stroke="#101114"
                       width={64}
                     />
                     <Tooltip
                       formatter={(value: number, name: string) => [formatCurrency(value), name]}
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
+                      contentStyle={BRUTAL_TOOLTIP_STYLE}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="revenue" name="Revenue" fill="#6366f1" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="profit" name="Profit" fill="#10b981" radius={[6, 6, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
+                    <Bar dataKey="revenue" name="Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.5} radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="profit" name="Profit" fill="#101114" radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </ChartCard>
 
-            <ChartCard title="Revenue Share by Category" subtitle="Contribution across product categories">
+            <ChartCard figure="FIG.03" title="Revenue Share by Category" subtitle="Contribution across product categories">
               <div className="grid h-[300px] items-center gap-4 sm:grid-cols-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -283,9 +272,11 @@ export function ExecutiveDashboardPage() {
                       data={data.category_performance}
                       dataKey="revenue"
                       nameKey="name"
-                      innerRadius={58}
-                      outerRadius={95}
-                      paddingAngle={3}
+                      innerRadius={56}
+                      outerRadius={94}
+                      paddingAngle={2}
+                      stroke="#101114"
+                      strokeWidth={1.5}
                     >
                       {data.category_performance.map((_, idx) => (
                         <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
@@ -293,13 +284,7 @@ export function ExecutiveDashboardPage() {
                     </Pie>
                     <Tooltip
                       formatter={(value: number) => formatCurrency(value)}
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
+                      contentStyle={BRUTAL_TOOLTIP_STYLE}
                     />
                   </PieChart>
                 </ResponsiveContainer>

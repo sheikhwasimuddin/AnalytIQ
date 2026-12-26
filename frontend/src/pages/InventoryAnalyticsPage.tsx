@@ -8,7 +8,7 @@ import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
 import { api, extractApiError } from "../lib/api";
-import { formatCurrency, formatNumber } from "../lib/format";
+import { BRUTAL_TOOLTIP_STYLE, formatCurrency, formatNumber } from "../lib/format";
 import type { InventoryProductRow, InventorySummary, PaginatedResponse } from "../types/api";
 
 export function InventoryAnalyticsPage() {
@@ -173,15 +173,9 @@ export function InventoryAnalyticsPage() {
                   <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" width={68} />
                   <Tooltip
                     formatter={(v: number) => formatCurrency(v)}
-                    contentStyle={{
-                      borderRadius: 12,
-                      border: "1px solid #334155",
-                      backgroundColor: "#0f172a",
-                      color: "#f8fafc",
-                      fontSize: 12,
-                    }}
+                    contentStyle={BRUTAL_TOOLTIP_STYLE}
                   />
-                  <Bar dataKey="stock_value" name="Stock Value" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="stock_value" name="Stock Value" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

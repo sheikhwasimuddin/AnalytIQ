@@ -17,7 +17,7 @@ import { DataTable, type ColumnDef } from "../components/DataTable";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
 import { api, extractApiError } from "../lib/api";
-import { formatCurrency, formatDate, formatNumber, formatPct } from "../lib/format";
+import { BRUTAL_TOOLTIP_STYLE, formatCurrency, formatDate, formatNumber, formatPct } from "../lib/format";
 import type { OrderTableRow, PaginatedResponse, SalesFilters, SalesOverview } from "../types/api";
 
 export function SalesAnalyticsPage() {
@@ -237,25 +237,17 @@ export function SalesAnalyticsPage() {
                       stroke="#f59e0b"
                       width={48}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar yAxisId="left" dataKey="revenue" name="Revenue ($)" fill="#6366f1" radius={[5, 5, 0, 0]} />
+                    <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
+                    <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
+                    <Bar yAxisId="left" dataKey="revenue" name="Revenue ($)" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                     <Line
                       yAxisId="right"
                       type="monotone"
                       dataKey="growth_pct"
                       name="MoM Growth (%)"
-                      stroke="#f59e0b"
+                      stroke="#101114"
                       strokeWidth={2}
-                      dot={{ r: 2.5 }}
+                      dot={{ r: 2.5, fill: "#101114" }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
@@ -321,15 +313,9 @@ export function SalesAnalyticsPage() {
                     />
                     <Tooltip
                       formatter={(v: number) => formatCurrency(v)}
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
+                      contentStyle={BRUTAL_TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="revenue" name="Revenue" fill="#10b981" radius={[0, 6, 6, 0]} />
+                    <Bar dataKey="revenue" name="Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -350,15 +336,9 @@ export function SalesAnalyticsPage() {
                     />
                     <Tooltip
                       formatter={(v: number) => formatCurrency(v)}
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
+                      contentStyle={BRUTAL_TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="revenue" name="Revenue" fill="#f59e0b" radius={[0, 6, 6, 0]} />
+                    <Bar dataKey="revenue" name="Revenue" fill="#101114" radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

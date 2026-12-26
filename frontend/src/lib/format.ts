@@ -35,12 +35,22 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
 }
 
 export const CHART_COLORS = [
-  "#6366f1",
-  "#10b981",
-  "#f59e0b",
-  "#0ea5e9",
-  "#ec4899",
-  "#8b5cf6",
-  "#14b8a6",
-  "#f97316",
+  "#004CFF",
+  "#101114",
+  "#059669",
+  "#D97706",
+  "#E11D48",
+  "#4F628E",
+  "#0284C7",
+  "#64748B",
 ];
+
+export const BRUTAL_TOOLTIP_STYLE = {
+  borderRadius: 0,
+  border: "2px solid #101114",
+  boxShadow: "3px 3px 0px #004CFF",
+  backgroundColor: "#FFFFFF",
+  color: "#101114",
+  fontFamily: "JetBrains Mono, monospace",
+  fontSize: 11,
+};

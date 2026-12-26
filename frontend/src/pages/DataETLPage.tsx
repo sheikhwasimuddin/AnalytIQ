@@ -117,7 +117,7 @@ export function DataETLPage() {
       {/* Upload form */}
       <form onSubmit={handleUpload} className="surface-card p-6">
         <div className="grid gap-5 lg:grid-cols-3">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-6 text-center transition hover:border-brand-400 hover:bg-brand-50/30 lg:col-span-2 dark:border-slate-700 dark:bg-slate-800/40">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed border-ink bg-paper p-6 text-center transition hover:border-sci hover:bg-sci-soft/50 lg:col-span-2 dark:border-slate-600 dark:bg-ink-800/50">
             <UploadCloud className="mb-2 h-8 w-8 text-brand-500" />
             <span className="text-sm font-semibold text-slate-900 dark:text-white">
               {file ? file.name : "Click to select a CSV or Excel file (.csv, .xlsx, .xls)"}

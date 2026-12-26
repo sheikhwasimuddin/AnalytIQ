@@ -1,5 +1,4 @@
 import {
-  Activity,
   BarChart3,
   Boxes,
   BrainCircuit,
@@ -19,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useDataset } from "../context/DatasetContext";
 import { useTheme } from "../context/ThemeContext";
@@ -28,23 +27,23 @@ import { Badge } from "./Badge";
 
 const NAV_GROUPS = [
   {
-    label: "Analytics",
+    label: "01 // ANALYTICS",
     items: [
-      { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
-      { to: "/sales", label: "Sales Analytics", icon: BarChart3 },
-      { to: "/customers", label: "Customer Intel", icon: Users },
-      { to: "/predictive", label: "Predictive ML", icon: BrainCircuit },
-      { to: "/financial", label: "Financials", icon: DollarSign },
-      { to: "/inventory", label: "Inventory", icon: Boxes },
+      { to: "/app", code: "01", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/app/sales", code: "02", label: "Sales Analytics", icon: BarChart3 },
+      { to: "/app/customers", code: "03", label: "Customer Intel", icon: Users },
+      { to: "/app/predictive", code: "04", label: "Predictive ML", icon: BrainCircuit },
+      { to: "/app/financial", code: "05", label: "Financials", icon: DollarSign },
+      { to: "/app/inventory", code: "06", label: "Inventory", icon: Boxes },
     ],
   },
   {
-    label: "Platform",
+    label: "02 // PLATFORM",
     items: [
-      { to: "/etl", label: "Data & ETL", icon: Database },
-      { to: "/assistant", label: "NL Assistant", icon: Sparkles },
-      { to: "/reports", label: "Reports", icon: FileText },
-      { to: "/settings", label: "Settings", icon: Settings },
+      { to: "/app/etl", code: "07", label: "Data & ETL", icon: Database },
+      { to: "/app/assistant", code: "08", label: "NL Assistant", icon: Sparkles },
+      { to: "/app/reports", code: "09", label: "Reports", icon: FileText },
+      { to: "/app/settings", code: "10", label: "Settings", icon: Settings },
     ],
   },
 ];
@@ -57,48 +56,48 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const sidebarContent = (isMobile = false) => (
-    <div className="flex h-full flex-col bg-white dark:bg-slate-900">
-      {/* Brand */}
-      <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white shadow-sm">
-            <Activity className="h-5 w-5" />
+    <div className="flex h-full flex-col bg-paper-pure dark:bg-ink-900">
+      {/* Brand header */}
+      <div className="flex h-16 items-center justify-between border-b-2 border-ink px-4 dark:border-slate-700">
+        <Link to="/" title="Back to AnalytIQ Homepage" className="flex items-center gap-2.5 overflow-hidden">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-sci font-mono text-sm font-bold text-white shadow-brutal-sm dark:border-white">
+            AQ
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+              <p className="truncate font-display text-base font-bold uppercase tracking-tight text-ink dark:text-paper">
                 AnalytIQ
               </p>
-              <p className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                Enterprise BI
+              <p className="truncate font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-sci dark:text-sci-dark">
+                LAB // v1.0
               </p>
             </div>
           )}
-        </div>
+        </Link>
         {isMobile ? (
           <button
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="border-2 border-ink p-1 text-ink hover:bg-ink hover:text-white dark:border-slate-600 dark:text-paper"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         ) : (
           <button
             onClick={() => setCollapsed((c) => !c)}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:inline-flex dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="hidden border-2 border-ink bg-paper p-1 text-ink transition hover:bg-ink hover:text-white lg:inline-flex dark:border-slate-600 dark:bg-ink-800 dark:text-paper dark:hover:bg-sci-dark"
           >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
           </button>
         )}
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="space-y-1">
             {(!collapsed || isMobile) && (
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              <p className="px-2 pb-1.5 font-mono text-[9px] font-bold tracking-[0.18em] text-ink-muted dark:text-slate-500">
                 {group.label}
               </p>
             )}
@@ -113,16 +112,21 @@ export function AppShell() {
                   title={collapsed && !isMobile ? item.label : undefined}
                   className={({ isActive }) =>
                     cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                      "flex items-center gap-2.5 border-2 px-2.5 py-2 font-mono text-[11px] font-bold uppercase tracking-wider transition-all duration-100",
                       collapsed && !isMobile && "justify-center px-2",
                       isActive
-                        ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                        ? "border-ink bg-sci text-white shadow-brutal-sm dark:border-white"
+                        : "border-transparent text-ink-soft hover:border-ink hover:bg-paper-dim dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-ink-800"
                     )
                   }
                 >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
-                  {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {(!collapsed || isMobile) && (
+                    <span className="flex flex-1 items-center justify-between truncate">
+                      <span>{item.label}</span>
+                      <span className="text-[9px] opacity-60">{item.code}</span>
+                    </span>
+                  )}
                 </NavLink>
               );
             })}
@@ -131,22 +135,22 @@ export function AppShell() {
       </nav>
 
       {/* User footer */}
-      <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+      <div className="border-t-2 border-ink p-3 dark:border-slate-700">
         <div
           className={cn(
-            "flex items-center gap-3 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60",
+            "flex items-center gap-2.5 border-2 border-ink bg-paper p-2 dark:border-slate-700 dark:bg-ink-800",
             collapsed && !isMobile && "justify-center"
           )}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-ink bg-ink font-mono text-xs font-bold text-paper dark:border-white">
             {(user?.full_name?.[0] ?? "U").toUpperCase()}
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+              <p className="truncate font-display text-xs font-bold text-ink dark:text-paper">
                 {user?.full_name}
               </p>
-              <p className="truncate text-[11px] capitalize text-slate-500 dark:text-slate-400">
+              <p className="truncate font-mono text-[10px] uppercase tracking-wider text-sci dark:text-sci-dark">
                 {user?.role}
               </p>
             </div>
@@ -155,9 +159,9 @@ export function AppShell() {
             <button
               onClick={logout}
               title="Sign out"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-rose-600 dark:hover:bg-slate-700 dark:hover:text-rose-400"
+              className="border border-transparent p-1 text-ink hover:border-ink hover:bg-rose-500 hover:text-white dark:text-slate-300"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -166,12 +170,12 @@ export function AppShell() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen">
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 border-r border-slate-200 transition-all duration-200 lg:block dark:border-slate-800",
-          collapsed ? "w-[74px]" : "w-64"
+          "sticky top-0 hidden h-screen shrink-0 border-r-2 border-ink transition-all duration-150 lg:block dark:border-slate-700",
+          collapsed ? "w-[72px]" : "w-64"
         )}
       >
         {sidebarContent(false)}
@@ -180,53 +184,59 @@ export function AppShell() {
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 h-full w-64 shadow-2xl">{sidebarContent(true)}</aside>
+          <div className="fixed inset-0 bg-ink/70" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 h-full w-64 border-r-2 border-ink shadow-brutal-lg">
+            {sidebarContent(true)}
+          </aside>
         </div>
       )}
 
-      {/* Main area */}
+      {/* Main content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur-md lg:px-6 dark:border-slate-800/80 dark:bg-slate-900/80">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b-2 border-ink bg-paper-pure px-4 lg:px-6 dark:border-slate-700 dark:bg-ink-900">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800"
+              className="border-2 border-ink bg-paper p-2 text-ink lg:hidden dark:border-slate-600 dark:bg-ink-800 dark:text-paper"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
 
             {datasets.length > 0 && activeDataset && (
               <div className="flex min-w-0 items-center gap-2">
-                <Database className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" />
+                <span className="hidden font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted md:block">
+                  SRC:
+                </span>
                 <select
                   value={activeDataset.id}
                   onChange={(e) => setActiveDatasetId(e.target.value)}
-                  className="max-w-[200px] truncate rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-brand-500 sm:max-w-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="input-field max-w-[190px] truncate py-1.5 sm:max-w-xs"
                 >
                   {datasets.map((ds) => (
                     <option key={ds.id} value={ds.id}>
-                      {ds.name} ({ds.row_count.toLocaleString()} rows)
+                      {ds.name} [{ds.row_count.toLocaleString()}]
                     </option>
                   ))}
                 </select>
                 <Badge variant={activeDataset.is_demo ? "demo" : "success"} className="hidden sm:inline-flex">
-                  {activeDataset.is_demo ? "DEMO DATA" : "REAL UPLOAD"}
+                  {activeDataset.is_demo ? "DEMO" : "REAL"}
                 </Badge>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-1.5 border border-ink bg-emerald-300 px-2 py-1 font-mono text-[10px] font-bold uppercase text-ink md:inline-flex dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-300">
+              <span className="h-1.5 w-1.5 bg-ink dark:bg-emerald-300" />
+              PG16 LIVE
+            </span>
             <button
               onClick={toggleTheme}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="btn-secondary px-2.5 py-2"
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span className="hidden sm:inline">{theme === "dark" ? "PAPER" : "INK"}</span>
             </button>
           </div>
         </header>

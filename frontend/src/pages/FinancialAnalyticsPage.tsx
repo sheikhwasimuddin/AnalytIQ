@@ -20,7 +20,7 @@ import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
 import { api, extractApiError } from "../lib/api";
-import { CHART_COLORS, formatCurrency, formatPct } from "../lib/format";
+import { BRUTAL_TOOLTIP_STYLE, CHART_COLORS, formatCurrency, formatPct } from "../lib/format";
 import type { FinancialSummary } from "../types/api";
 
 export function FinancialAnalyticsPage() {
@@ -82,18 +82,12 @@ export function FinancialAnalyticsPage() {
                   <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" width={68} />
                   <Tooltip
                     formatter={(v: number, name: string) => [formatCurrency(v), name]}
-                    contentStyle={{
-                      borderRadius: 12,
-                      border: "1px solid #334155",
-                      backgroundColor: "#0f172a",
-                      color: "#f8fafc",
-                      fontSize: 12,
-                    }}
+                    contentStyle={BRUTAL_TOOLTIP_STYLE}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="net_revenue" name="Net Revenue" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="operating_expenses" name="OpEx" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-                  <Line type="monotone" dataKey="net_profit" name="Net Profit" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3 }} />
+                  <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
+                  <Bar dataKey="net_revenue" name="Net Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="operating_expenses" name="OpEx" fill="#D97706" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                  <Line type="monotone" dataKey="net_profit" name="Net Profit" stroke="#101114" strokeWidth={2.5} dot={{ r: 3, fill: "#101114" }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -109,17 +103,11 @@ export function FinancialAnalyticsPage() {
                     <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" width={64} />
                     <Tooltip
                       formatter={(v: number, name: string) => [formatCurrency(v), name]}
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
+                      contentStyle={BRUTAL_TOOLTIP_STYLE}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="revenue" name="Revenue" fill="#6366f1" radius={[5, 5, 0, 0]} />
-                    <Bar dataKey="profit" name="Gross Profit" fill="#10b981" radius={[5, 5, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
+                    <Bar dataKey="revenue" name="Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="profit" name="Gross Profit" fill="#101114" radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

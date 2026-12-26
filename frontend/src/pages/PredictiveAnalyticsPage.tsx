@@ -19,7 +19,7 @@ import { ChartCard } from "../components/ChartCard";
 import { EmptyDatasetState, ErrorState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
 import { api, extractApiError } from "../lib/api";
-import { formatCurrency, formatDate, formatPct } from "../lib/format";
+import { BRUTAL_TOOLTIP_STYLE, formatCurrency, formatDate, formatPct } from "../lib/format";
 import type { MLModelRunSummary, MLRunDetail, PaginatedResponse } from "../types/api";
 
 type Tab = "forecast" | "churn" | "anomaly";
@@ -157,7 +157,7 @@ export function PredictiveAnalyticsPage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="inline-flex border-2 border-ink bg-paper-pure p-0.5 shadow-brutal-sm dark:border-slate-700 dark:bg-ink-900">
           {[
             { id: "forecast", label: "Forecasting", icon: TrendingUp },
             { id: "churn", label: "Churn (XGBoost)", icon: ShieldAlert },
@@ -168,10 +168,10 @@ export function PredictiveAnalyticsPage() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id as Tab)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-wider transition ${
                   tab === t.id
-                    ? "bg-brand-600 text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    ? "bg-sci text-white"
+                    : "text-ink-soft hover:bg-paper-dim dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" /> {t.label}
@@ -263,33 +263,25 @@ export function PredictiveAnalyticsPage() {
                         <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} stroke="#94a3b8" />
                         <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" width={68} />
-                        <Tooltip
-                          contentStyle={{
-                            borderRadius: 12,
-                            border: "1px solid #334155",
-                            backgroundColor: "#0f172a",
-                            color: "#f8fafc",
-                            fontSize: 12,
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: 12 }} />
+                        <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
+                        <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
                         <Area
                           type="monotone"
                           dataKey="upper"
                           name="90% Upper"
                           stroke="none"
-                          fill="#6366f1"
-                          fillOpacity={0.12}
+                          fill="#004CFF"
+                          fillOpacity={0.14}
                         />
-                        <Line type="monotone" dataKey="actual" name="Actual" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3 }} />
+                        <Line type="monotone" dataKey="actual" name="Actual" stroke="#101114" strokeWidth={2.5} dot={{ r: 3, fill: "#101114" }} />
                         <Line
                           type="monotone"
                           dataKey="predicted"
                           name="Predicted / Forecast"
-                          stroke="#6366f1"
+                          stroke="#004CFF"
                           strokeWidth={2.5}
                           strokeDasharray="6 4"
-                          dot={{ r: 3 }}
+                          dot={{ r: 3, fill: "#004CFF" }}
                         />
                       </ComposedChart>
                     </ResponsiveContainer>
@@ -303,16 +295,8 @@ export function PredictiveAnalyticsPage() {
                         <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
                         <XAxis type="number" tick={{ fontSize: 11 }} stroke="#94a3b8" />
                         <YAxis type="category" dataKey="feature" width={95} tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                        <Tooltip
-                          contentStyle={{
-                            borderRadius: 12,
-                            border: "1px solid #334155",
-                            backgroundColor: "#0f172a",
-                            color: "#f8fafc",
-                            fontSize: 12,
-                          }}
-                        />
-                        <Bar dataKey="importance" fill="#6366f1" radius={[0, 6, 6, 0]} />
+                        <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
+                        <Bar dataKey="importance" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -369,16 +353,8 @@ export function PredictiveAnalyticsPage() {
                         <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
                         <XAxis type="number" tick={{ fontSize: 10 }} stroke="#94a3b8" />
                         <YAxis type="category" dataKey="feature" width={120} tick={{ fontSize: 10 }} stroke="#94a3b8" />
-                        <Tooltip
-                          contentStyle={{
-                            borderRadius: 12,
-                            border: "1px solid #334155",
-                            backgroundColor: "#0f172a",
-                            color: "#f8fafc",
-                            fontSize: 12,
-                          }}
-                        />
-                        <Bar dataKey="importance" fill="#ec4899" radius={[0, 6, 6, 0]} />
+                        <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
+                        <Bar dataKey="importance" fill="#E11D48" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

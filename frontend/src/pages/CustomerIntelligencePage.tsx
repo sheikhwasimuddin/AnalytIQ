@@ -17,19 +17,19 @@ import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
 import { api, extractApiError } from "../lib/api";
-import { CHART_COLORS, formatCurrency, formatNumber, formatPct } from "../lib/format";
+import { BRUTAL_TOOLTIP_STYLE, CHART_COLORS, formatCurrency, formatNumber, formatPct } from "../lib/format";
 import type { CustomerRFMRow, CustomerSummary, PaginatedResponse } from "../types/api";
 
 const COHORT_MONTHS = ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11"];
 
 function heatColor(pct: number | undefined): string {
   if (pct === undefined) return "bg-transparent";
-  if (pct >= 70) return "bg-brand-600 text-white";
-  if (pct >= 50) return "bg-brand-500/85 text-white";
-  if (pct >= 35) return "bg-brand-400/70 text-slate-900 dark:text-white";
-  if (pct >= 20) return "bg-brand-300/55 text-slate-900 dark:text-white";
-  if (pct >= 10) return "bg-brand-200/50 text-slate-800 dark:text-slate-100";
-  return "bg-brand-100/40 text-slate-700 dark:bg-slate-800/70 dark:text-slate-300";
+  if (pct >= 70) return "bg-sci text-white border border-ink";
+  if (pct >= 50) return "bg-sci/80 text-white border border-ink";
+  if (pct >= 35) return "bg-sci/55 text-ink dark:text-white border border-ink/50";
+  if (pct >= 20) return "bg-sci/35 text-ink dark:text-white border border-ink/30";
+  if (pct >= 10) return "bg-sci/20 text-ink dark:text-slate-100 border border-hairline";
+  return "bg-paper-dim text-ink-muted dark:bg-ink-800 dark:text-slate-300";
 }
 
 export function CustomerIntelligencePage() {
@@ -208,15 +208,9 @@ export function CustomerIntelligencePage() {
                     <YAxis type="category" dataKey="segment" width={125} tick={{ fontSize: 11 }} stroke="#94a3b8" />
                     <Tooltip
                       formatter={(v: number) => formatCurrency(v)}
-                      contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #334155",
-                        backgroundColor: "#0f172a",
-                        color: "#f8fafc",
-                        fontSize: 12,
-                      }}
+                      contentStyle={BRUTAL_TOOLTIP_STYLE}
                     />
-                    <Bar dataKey="total_revenue" name="Revenue" radius={[0, 6, 6, 0]}>
+                    <Bar dataKey="total_revenue" name="Revenue" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]}>
                       {summary.segments.map((_, i) => (
                         <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                       ))}
@@ -235,10 +229,10 @@ export function CustomerIntelligencePage() {
                       setSegmentFilter((cur) => (cur === seg.segment ? "" : seg.segment));
                       setPage(1);
                     }}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`border-2 p-3 text-left transition ${
                       segmentFilter === seg.segment
-                        ? "border-brand-500 bg-brand-50/70 dark:bg-brand-500/15"
-                        : "border-slate-200/80 bg-slate-50/60 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-800/40"
+                        ? "border-ink bg-sci text-white shadow-brutal-sm"
+                        : "border-ink bg-paper hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-sm dark:border-slate-700 dark:bg-ink-800"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
