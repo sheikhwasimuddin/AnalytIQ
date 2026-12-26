@@ -2,7 +2,7 @@ from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import analytics, auth, datasets, etl, ml
+from app.api.v1 import analytics, assistant_reports, auth, datasets, etl, ml
 from app.core.config import get_settings
 from app.core.database import check_db_connection
 
@@ -62,3 +62,5 @@ app.include_router(analytics.customers_router, prefix=settings.API_V1_PREFIX)
 app.include_router(analytics.financial_router, prefix=settings.API_V1_PREFIX)
 app.include_router(analytics.inventory_router, prefix=settings.API_V1_PREFIX)
 app.include_router(ml.router, prefix=settings.API_V1_PREFIX)
+app.include_router(assistant_reports.assistant_router, prefix=settings.API_V1_PREFIX)
+app.include_router(assistant_reports.reports_router, prefix=settings.API_V1_PREFIX)

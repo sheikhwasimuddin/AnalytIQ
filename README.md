@@ -1,116 +1,65 @@
 # AnalytIQ — Enterprise Intelligence & Predictive Analytics Platform
 
-AnalytIQ is an end-to-end enterprise data analytics and predictive intelligence platform built with **FastAPI**, **PostgreSQL**, **React + TypeScript + Tailwind CSS**, **Pandas/NumPy**, and **Scikit-learn/XGBoost**.
+AnalytIQ is an end-to-end enterprise data analytics, data engineering, and predictive intelligence platform designed in a **Swiss Scientific Research Lab × Neo-Brutalist** visual system (`#F7F8FA` Paper White · `#101114` Ink Black · `#004CFF` Scientific Blue · `#DDE1E8` Light Gray).
 
-> **Build Status:** Module 1 (Foundation — Architecture, Strict PostgreSQL Schema, Docker Setup, JWT Auth, ETL Pipeline & Demo Dataset Generator) is implemented and unit-tested. Subsequent modules (Executive Dashboard, Sales, Customer Intelligence, Predictive ML, Financial, Inventory, NL Assistant, Automated Reporting, and React Frontend) will be built and tested one module at a time.
+> **Build Status:** **All 5 Core Modules Complete & Verified Live on PostgreSQL 16!**
+
+## Platform Modules
+
+| # | Module | Description |
+| --- | --- | --- |
+| 00 | **Public Landing Page (`/`)** | Interactive neural particle canvas (cursor repel, dynamic links, click wave), pipeline blueprint, formula explorer, and tech index |
+| 01 | **Auth & Security (`/login`)** | HS256 JWT access/refresh token rotation, bcrypt hashing, role-based access (`admin`, `analyst`, `viewer`) |
+| 02 | **Executive Overview (`/app`)** | Period-over-period KPIs, multi-granularity revenue/profit trends, regional & category breakdowns |
+| 03 | **Sales Analytics (`/app/sales`)** | MoM/YoY `LAG()` growth, best & worst SKUs, channel mix, sortable/searchable order ledger |
+| 04 | **Customer Intelligence (`/app/customers`)** | PostgreSQL `NTILE(5)` RFM segmentation (9 segments), velocity CLV, repeat rate, and `M0–M11` cohort retention heatmap |
+| 05 | **Predictive ML (`/app/predictive`)** | Chronological holdout forecasting (Ridge vs. XGBoost w/ 90% CI), leak-free temporal XGBoost churn + ROC/confusion matrix, and Isolation Forest anomalies |
+| 06 | **Financial Analytics (`/app/financial`)** | Gross-to-net P&L, COGS, operating expenses, gross/net margins, category profitability |
+| 07 | **Inventory Intelligence (`/app/inventory`)** | Stock health alerts, 90-day demand run-rate, annualized turnover, days of supply, reorder suggestions |
+| 08 | **Data Upload & ETL (`/app/etl`)** | CSV/Excel ingestion (Generic Retail, Olist, Rossmann auto-detection), deduplication, imputation, IQR flagging, quality audit logs |
+| 09 | **NL Analytics Assistant (`/app/assistant`)** | Verified SQL-backed Q&A assistant (zero fabricated numbers) with expandable SQL inspector |
+| 10 | **Automated Reporting (`/app/reports`)** | Downloadable Swiss-styled **PDF**, multi-sheet **Excel (`.xlsx`)**, and filtered **CSV** exports with `report_exports` audit trail |
 
 ## Tech Stack
 
-- **Database:** PostgreSQL 16 (strict PostgreSQL — SQLAlchemy 2.0 + Alembic + `psycopg2-binary`, UUID/JSONB/ENUM types, B-tree/composite indexes)
-- **Backend:** Python 3.10+, FastAPI, Pydantic v2, JWT (`python-jose`), `bcrypt`/`passlib`, Pandas, NumPy, OpenPyXL
-- **ML & Forecasting (Upcoming Module):** Scikit-learn, XGBoost
-- **Frontend (Upcoming Module):** React 18, TypeScript, Vite, Tailwind CSS, Recharts, Plotly
-- **Infrastructure:** Docker & Docker Compose, Swagger/OpenAPI at `/docs`
+- **Database:** PostgreSQL 16 (strict mode — SQLAlchemy 2.0, Alembic, `UUID`, `JSONB`, native `ENUM`s, composite indexes)
+- **Backend:** Python 3.10, FastAPI, Pydantic v2, Pandas, NumPy, OpenPyXL, ReportLab, Scikit-learn, XGBoost CPU
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Recharts, Lucide Icons, HTML5 Canvas particle engine
+- **Infrastructure:** Docker Compose (PostgreSQL 16 + FastAPI), OpenAPI Swagger UI at `/docs`
 
-## Project Structure
+## Quick Start
 
-```text
-analytiq/
-├── ARCHITECTURE.md               # System architecture, ERD, ETL & API design
-├── docker-compose.yml            # PostgreSQL 16 + FastAPI backend + Vite frontend
-├── .env.example                  # Environment variable template
-├── .gitignore
-├── database/
-│   └── schema.sql                # Reference PostgreSQL 16 DDL schema
-├── backend/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── alembic.ini
-│   ├── alembic/                  # Database migrations
-│   │   ├── env.py
-│   │   ├── script.py.mako
-│   │   └── versions/
-│   │       └── 0001_initial_schema.py
-│   ├── app/
-│   │   ├── main.py               # FastAPI application entrypoint
-│   │   ├── core/
-│   │   │   ├── config.py         # Settings (strict PostgreSQL validation)
-│   │   │   ├── database.py       # SQLAlchemy engine & session management
-│   │   │   ├── security.py       # JWT tokens & bcrypt password hashing
-│   │   │   └── deps.py           # Auth & DB FastAPI dependencies
-│   │   ├── models/               # SQLAlchemy PostgreSQL ORM models
-│   │   ├── schemas/              # Pydantic request/response schemas
-│   │   ├── api/v1/               # Versioned REST API routers
-│   │   ├── etl/                  # Extract, Detect, Validate, Clean, Transform, Load
-│   │   └── services/             # Business logic services
-│   └── tests/                    # Pytest unit tests
-├── data/
-│   ├── demo/                     # Generated synthetic retail demo CSVs (is_demo=true)
-│   └── uploads/                  # Uploaded CSV/Excel staging directory
-└── frontend/                     # React + TypeScript + Tailwind (scaffolded for UI modules)
+### 1. Start PostgreSQL 16 + FastAPI Backend (Docker)
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+```
+- Alembic automatically applies `0001_initial_schema` on startup.
+- API Swagger Docs: http://localhost:8000/docs
+- Health Check: http://localhost:8000/health
+
+### 2. Start React + TypeScript Frontend
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+- Open http://localhost:5173
+- Explore the interactive **Landing Page**, click **Launch Workspace**, and sign in or register.
+- *(If a demo admin account was seeded during verification: `admin@analytiq.io` / `AnalytIQ!2026` — change/remove for production.)*
+
+## Running Tests
+
+```powershell
+# Backend unit tests (inside Docker)
+docker compose exec -T backend pytest -v
+
+# Frontend TypeScript + Vite production build
+cd frontend
+npm run build
 ```
 
-## Quick Start (Docker — Recommended)
+## Data Integrity Note
 
-1. Copy environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-   Update `SECRET_KEY` and PostgreSQL credentials in `.env`.
-
-2. Start PostgreSQL and the backend API:
-   ```bash
-   docker compose up --build -d db backend
-   ```
-
-3. Run Alembic migrations (creates all tables, enums, indexes):
-   ```bash
-   docker compose exec backend alembic upgrade head
-   ```
-
-4. Generate & load the synthetic demo dataset (`is_demo=true`):
-   - Open Swagger UI: `http://localhost:8000/docs`
-   - Register a user via `POST /api/v1/auth/register`
-   - Authorize with the returned JWT access token
-   - Call `POST /api/v1/etl/seed-demo`
-
-## Local Development (Without Docker)
-
-Requires **PostgreSQL 16** running locally.
-
-```bash
-# 1. Create PostgreSQL database
-psql -U postgres -c "CREATE DATABASE analytiq;"
-
-# 2. Configure backend environment
-cd backend
-python -m venv .venv
-source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-# 3. Set DATABASE_URL in ../.env (must start with postgresql://)
-alembic upgrade head
-
-# 4. Run API server
-uvicorn app.main:app --reload --port 8000
-```
-
-## Running Unit Tests
-
-```bash
-cd backend
-pytest -v
-```
-
-> **Note on Demo vs. Real Data:** Every dataset record is tagged with `datasets.is_demo` (`true` for generated sample data, `false` for user-uploaded CSV/Excel files such as Olist, Rossmann, or custom retail datasets). AnalytIQ never mixes or mislabels demo data as real business data.
-
-## Roadmap (One Module at a Time)
-
-1. **Module 1 (Current):** Architecture, PostgreSQL Schema, Docker, JWT Auth, ETL Pipeline & Demo Dataset Generator
-2. **Module 2:** Frontend Shell (Auth UI, Dark/Light Theme, Collapsible Sidebar, Reusable DataTable/KPI Components)
-3. **Module 3:** Executive Dashboard & Sales Analytics (SQL aggregations + interactive charts)
-4. **Module 4:** Customer Intelligence (RFM segmentation, CLV, repeat rate, retention & cohorts)
-5. **Module 5:** Predictive Analytics (Sales/demand forecasting, XGBoost churn model, anomaly detection + real evaluation metrics)
-6. **Module 6:** Financial & Inventory Intelligence
-7. **Module 7:** Natural Language Analytics Assistant (verified SQL/analytics engine — zero hallucinated numbers)
-8. **Module 8:** Automated Reporting (PDF, CSV, Excel exports) & End-to-End Integration Verification
+- **Demo vs. Real Data:** Every dataset carries `datasets.is_demo` (`true` for synthetic sample data, `false` for user-uploaded CSV/Excel files such as Olist or Rossmann).
+- **Honest ML Metrics:** Every forecasting, churn, and anomaly model reports genuine out-of-sample evaluation metrics computed against holdout test splits and persists runs in `ml_model_runs` and `predictions`.
