@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str = (
         "postgresql+psycopg2://analytiq:change_me_strong_password@localhost:5432/analytiq"
     )
+    # Direct (non-pooled) PostgreSQL URL recommended for Alembic DDL migrations on Neon.
+    DATABASE_URL_UNPOOLED: str | None = None
 
     SECRET_KEY: str = "dev_only_replace_this_secret_key_with_32_plus_chars"
     JWT_ALGORITHM: str = "HS256"
@@ -58,6 +60,13 @@ class Settings(BaseSettings):
         if value.startswith("postgres://"):
             return "postgresql+psycopg2://" + value[len("postgres://") :]
         return value
+
+    @field_validator("DATABASE_URL_UNPOOLED")
+    @classmethod
+    def validate_unpooled_postgres_url(cls, value: str | None) -> str | None:
+        if not value:
+            return None
+        return cls.validate_postgres_url(value)
 
     @field_validator("SECRET_KEY")
     @classmethod
