@@ -1,10 +1,3 @@
-databases:
-  - name: analytiq-db
-    databaseName: analytiq
-    user: analytiq
-    plan: free
-    postgresMajorVersion: "16"
-
 services:
   - type: web
     name: analytiq-api
@@ -20,10 +13,11 @@ services:
         value: production
       - key: DEBUG
         value: "false"
+      # Paste your Neon Postgres URLs from .env / Neon Dashboard:
       - key: DATABASE_URL
-        fromDatabase:
-          name: analytiq-db
-          property: connectionString
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM
@@ -32,12 +26,14 @@ services:
         value: "60"
       - key: REFRESH_TOKEN_EXPIRE_DAYS
         value: "7"
+      # Set this to your live Vercel URL (no trailing slash), e.g. https://analytiq.vercel.app
       - key: CORS_ORIGINS
         sync: false
       - key: UPLOAD_DIR
         value: /app/data/uploads
       - key: DEMO_DATA_DIR
         value: /app/data/demo
+      # Optional AI enhancement (Gemini prioritized over OpenAI)
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
