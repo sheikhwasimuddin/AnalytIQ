@@ -2,10 +2,42 @@ import uuid
 from datetime import date
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models.dataset import Dataset
+from app.models.enums import UserRole
+from app.models.user import User
+
+
+def can_access_dataset(dataset: Dataset, user: User) -> bool:
+    """Return True if user may read this dataset (admin, owner, or shared demo)."""
+    if user.role == UserRole.ADMIN:
+        return True
+    if dataset.is_demo:
+        return True
+    return dataset.uploaded_by == user.id
+
+
+def dataset_visibility_filter(user: User):
+    """SQLAlchemy filter restricting dataset queries to user's own + demo datasets."""
+    if user.role == UserRole.ADMIN:
+        return True
+    return or_(Dataset.is_demo.is_(True), Dataset.uploaded_by == user.id)
+
+
+def ensure_dataset_access(
+    db: Session,
+    dataset_id: uuid.UUID,
+    user: User,
+) -> Dataset:
+    dataset = get_dataset_or_404(db, dataset_id)
+    if not can_access_dataset(dataset, user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this dataset.",
+        )
+    return dataset
 
 
 def get_dataset_or_404(db: Session, dataset_id: uuid.UUID) -> Dataset:

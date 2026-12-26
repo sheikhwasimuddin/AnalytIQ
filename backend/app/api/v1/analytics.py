@@ -19,6 +19,7 @@ from app.schemas.analytics import (
     SalesOverviewResponse,
 )
 from app.schemas.dataset import PaginatedResponse
+from app.services.common import ensure_dataset_access
 from app.services.customer_service import (
     get_customer_intelligence_summary,
     list_customer_rfm,
@@ -55,7 +56,7 @@ def executive_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ExecutiveSummaryResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return get_executive_summary(
         db=db,
         dataset_id=dataset_id,
@@ -75,7 +76,7 @@ def sales_filters(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> SalesFilterOptionsResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return get_sales_filter_options(db=db, dataset_id=dataset_id)
 
 
@@ -90,7 +91,7 @@ def sales_overview(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> SalesOverviewResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return get_sales_overview(
         db=db,
         dataset_id=dataset_id,
@@ -117,7 +118,7 @@ def sales_orders(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[OrderTableRow]:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return list_sales_orders(
         db=db,
         dataset_id=dataset_id,
@@ -144,7 +145,7 @@ def customer_intelligence_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> CustomerIntelligenceResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return get_customer_intelligence_summary(
         db=db,
         dataset_id=dataset_id,
@@ -166,7 +167,7 @@ def customer_rfm_table(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[CustomerRFMRow]:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return list_customer_rfm(
         db=db,
         dataset_id=dataset_id,
@@ -192,7 +193,7 @@ def financial_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> FinancialSummaryResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return get_financial_summary(
         db=db,
         dataset_id=dataset_id,
@@ -212,7 +213,7 @@ def inventory_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> InventorySummaryResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return get_inventory_summary(db=db, dataset_id=dataset_id, category=category)
 
 
@@ -229,7 +230,7 @@ def inventory_products(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[InventoryProductRow]:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return list_inventory_products(
         db=db,
         dataset_id=dataset_id,

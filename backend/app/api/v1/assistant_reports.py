@@ -17,6 +17,7 @@ from app.schemas.assistant_reports import (
     ReportExportSummary,
 )
 from app.services.assistant_service import SUGGESTED_QUESTIONS, answer_question
+from app.services.common import ensure_dataset_access
 from app.services.report_service import generate_and_record_report
 
 assistant_router = APIRouter(prefix="/assistant/{dataset_id}", tags=["Natural Language Assistant"])
@@ -35,9 +36,10 @@ MEDIA_TYPES = {
 @assistant_router.get("/suggestions")
 def get_suggestions(
     dataset_id: uuid.UUID,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    _ = dataset_id, current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return {"suggestions": SUGGESTED_QUESTIONS}
 
 
@@ -48,7 +50,7 @@ def ask_assistant(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> AssistantAnswerResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     return answer_question(db=db, dataset_id=dataset_id, question=payload.question)
 
 
@@ -62,6 +64,7 @@ def create_report_export(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ReportExportSummary:
+    ensure_dataset_access(db, dataset_id, current_user)
     record = generate_and_record_report(
         db=db,
         dataset_id=dataset_id,
@@ -81,7 +84,7 @@ def list_report_history(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ReportExportSummary]:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     rows = db.scalars(
         select(ReportExport)
         .where(ReportExport.dataset_id == dataset_id)
@@ -98,7 +101,7 @@ def download_report(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> FileResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     record = db.scalar(
         select(ReportExport).where(
             ReportExport.id == report_id,

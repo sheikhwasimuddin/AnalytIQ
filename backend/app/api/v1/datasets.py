@@ -11,6 +11,7 @@ from app.models.dataset import Dataset
 from app.models.enums import DatasetSourceType, UserRole
 from app.models.user import User
 from app.schemas.dataset import DatasetResponse, PaginatedResponse
+from app.services.common import dataset_visibility_filter, ensure_dataset_access
 
 router = APIRouter(prefix="/datasets", tags=["Datasets"])
 
@@ -24,9 +25,9 @@ def list_datasets(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[DatasetResponse]:
-    _ = current_user
-    base_query = select(Dataset)
-    count_query = select(func.count(Dataset.id))
+    visibility = dataset_visibility_filter(current_user)
+    base_query = select(Dataset).where(visibility)
+    count_query = select(func.count(Dataset.id)).where(visibility)
 
     if is_demo is not None:
         base_query = base_query.where(Dataset.is_demo == is_demo)
@@ -57,10 +58,7 @@ def get_dataset(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> DatasetResponse:
-    _ = current_user
-    dataset = db.get(Dataset, dataset_id)
-    if dataset is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found.")
+    dataset = ensure_dataset_access(db, dataset_id, current_user)
     return DatasetResponse.model_validate(dataset)
 
 

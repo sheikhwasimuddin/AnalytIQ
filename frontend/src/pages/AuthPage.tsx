@@ -162,17 +162,6 @@ export function AuthPage() {
             </button>
           </form>
 
-          {mode === "login" && (
-            <div className="mt-5 border-2 border-ink bg-paper p-3 font-mono text-[11px] text-ink-soft dark:border-slate-700 dark:bg-ink-800 dark:text-slate-300">
-              <p className="font-bold uppercase tracking-wider text-ink dark:text-paper">
-                DEV ADMIN CREDENTIALS
-              </p>
-              <p className="mt-1">
-                admin@analytiq.io / <span className="text-sci dark:text-sci-dark">AnalytIQ!2026</span>
-              </p>
-            </div>
-          )}
-
           <p className="mt-6 text-center font-mono text-xs text-ink-muted dark:text-slate-400">
             {mode === "login" ? "No account? " : "Have an account? "}
             <button

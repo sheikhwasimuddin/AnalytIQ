@@ -22,6 +22,7 @@ from app.schemas.ml import (
     PredictionItem,
     SalesForecastRequest,
 )
+from app.services.common import ensure_dataset_access
 
 router = APIRouter(prefix="/ml/{dataset_id}", tags=["Predictive Analytics & ML"])
 
@@ -33,6 +34,7 @@ def run_sales_or_demand_forecast(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.ANALYST)),
 ) -> MLRunDetailResponse:
+    ensure_dataset_access(db, dataset_id, current_user)
     try:
         run, preds, curves = train_and_persist_forecast(
             db=db,
@@ -60,6 +62,7 @@ def run_churn_prediction(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.ANALYST)),
 ) -> MLRunDetailResponse:
+    ensure_dataset_access(db, dataset_id, current_user)
     try:
         run, preds, curves = train_and_persist_churn(
             db=db,
@@ -85,6 +88,7 @@ def run_anomaly_detection(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.ANALYST)),
 ) -> MLRunDetailResponse:
+    ensure_dataset_access(db, dataset_id, current_user)
     try:
         run, preds, curves = run_and_persist_anomaly_detection(
             db=db,
@@ -112,7 +116,7 @@ def list_model_runs(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[MLModelRunSummary]:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     base_q = select(MLModelRun).where(MLModelRun.dataset_id == dataset_id)
     cnt_q = select(func.count(MLModelRun.id)).where(MLModelRun.dataset_id == dataset_id)
     if model_type:
@@ -144,7 +148,7 @@ def get_model_run_detail(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MLRunDetailResponse:
-    _ = current_user
+    ensure_dataset_access(db, dataset_id, current_user)
     run = db.scalar(
         select(MLModelRun).where(
             MLModelRun.id == run_id,

@@ -11,9 +11,10 @@ from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
 from app.etl.extractor import ExtractionError, validate_file_extension
 from app.etl.pipeline import run_demo_seed_pipeline, run_file_etl_pipeline
-from app.models.dataset import ETLJob
+from app.models.dataset import Dataset, ETLJob
 from app.models.enums import ETLStatus, UserRole
 from app.models.user import User
+from app.services.common import dataset_visibility_filter, ensure_dataset_access
 from app.schemas.dataset import (
     DatasetResponse,
     ETLJobDetailResponse,
@@ -118,9 +119,9 @@ def list_etl_jobs(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[ETLJobResponse]:
-    _ = current_user
-    base_query = select(ETLJob)
-    count_query = select(func.count(ETLJob.id))
+    visibility = dataset_visibility_filter(current_user)
+    base_query = select(ETLJob).join(Dataset, ETLJob.dataset_id == Dataset.id).where(visibility)
+    count_query = select(func.count(ETLJob.id)).join(Dataset, ETLJob.dataset_id == Dataset.id).where(visibility)
 
     if dataset_id is not None:
         base_query = base_query.where(ETLJob.dataset_id == dataset_id)
@@ -151,7 +152,6 @@ def get_etl_job(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ETLJobDetailResponse:
-    _ = current_user
     job = db.scalar(
         select(ETLJob)
         .options(selectinload(ETLJob.quality_logs))
@@ -159,4 +159,5 @@ def get_etl_job(
     )
     if job is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ETL job not found.")
+    ensure_dataset_access(db, job.dataset_id, current_user)
     return ETLJobDetailResponse.model_validate(job)

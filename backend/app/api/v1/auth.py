@@ -14,6 +14,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
+from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.auth import (
     RefreshTokenRequest,
@@ -45,11 +46,12 @@ def register(payload: UserRegisterRequest, db: Session = Depends(get_db)) -> Tok
             detail="An account with this email already exists.",
         )
 
+    # Public signup is always locked to ANALYST (never allow self-assigning ADMIN).
     user = User(
         email=payload.email.lower(),
         full_name=payload.full_name.strip(),
         hashed_password=hash_password(payload.password),
-        role=payload.role,
+        role=UserRole.ANALYST,
         is_active=True,
     )
     db.add(user)
