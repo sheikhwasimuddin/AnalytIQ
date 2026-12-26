@@ -7,8 +7,29 @@
     font-family: "Inter", system-ui, -apple-system, sans-serif;
   }
 
+  h1, h2, h3, h4 {
+    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  body {
+    background-color: #F7F8FA;
+    background-image:
+      linear-gradient(to right, rgba(16, 17, 20, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 17, 20, 0.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .dark body {
+    background-color: #0C0D10;
+    background-image:
+      linear-gradient(to right, rgba(247, 248, 250, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(247, 248, 250, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
   * {
-    @apply border-slate-200 dark:border-slate-800;
+    @apply border-ink/90 dark:border-hairline-dark;
   }
 
   ::-webkit-scrollbar {
@@ -17,28 +38,40 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-transparent;
+    @apply bg-paper-dim dark:bg-ink-900;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-slate-300/80 dark:bg-slate-700/80;
+    @apply bg-ink dark:bg-sci-dark;
   }
 }
 
 @layer components {
   .surface-card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-200 dark:border-slate-800/90 dark:bg-slate-900/90 dark:shadow-card-dark;
+    @apply rounded-none border-2 border-ink bg-paper-pure shadow-brutal transition-all duration-150 dark:border-slate-700 dark:bg-ink-900 dark:shadow-brutal-dark-sm;
+  }
+
+  .surface-card-interactive {
+    @apply surface-card hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-blue dark:hover:border-sci-dark dark:hover:shadow-brutal-dark;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder-slate-500;
+    @apply w-full rounded-none border-2 border-ink bg-paper-pure px-3 py-2 font-mono text-xs text-ink placeholder-ink-muted outline-none transition focus:border-sci focus:shadow-brutal-sm dark:border-slate-700 dark:bg-ink-800 dark:text-paper dark:placeholder-slate-500 dark:focus:border-sci-dark;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-none border-2 border-ink bg-sci px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-brutal-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sci-hover hover:shadow-brutal active:translate-x-0 active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/80 dark:bg-sci-dark dark:shadow-brutal-dark-sm;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+    @apply inline-flex items-center justify-center gap-2 rounded-none border-2 border-ink bg-paper-pure px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-brutal-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-paper-dim hover:shadow-brutal active:translate-x-0 active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-ink-800 dark:text-paper dark:hover:bg-ink-900;
+  }
+
+  .swiss-index {
+    @apply font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-sci dark:text-sci-dark;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
