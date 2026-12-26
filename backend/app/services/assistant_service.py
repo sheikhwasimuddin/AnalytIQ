@@ -12,6 +12,7 @@ from app.services.customer_service import list_customer_rfm
 from app.services.financial_inventory_service import get_financial_summary, get_inventory_summary
 from app.services.openai_service import (
     generate_readonly_sql,
+    get_active_llm_provider,
     is_openai_enabled,
     synthesize_grounded_answer,
 )
@@ -46,15 +47,18 @@ def _maybe_enhance(response: AssistantAnswerResponse) -> AssistantAnswerResponse
     """Optionally synthesize a grounded narrative using OpenAI when OPENAI_API_KEY is set."""
     if not is_openai_enabled() or not response.rows:
         return response
-    enhanced = synthesize_grounded_answer(
+    enhanced, err = synthesize_grounded_answer(
         question=response.question,
         rows=response.rows,
         fallback_answer=response.answer,
     )
     if enhanced:
+        _, active_model = get_active_llm_provider()
         response.answer = enhanced
         response.llm_enhanced = True
-        response.llm_model = get_settings().OPENAI_MODEL
+        response.llm_model = active_model
+    elif err and not response.llm_error:
+        response.llm_error = err
     return response
 
 
@@ -88,6 +92,36 @@ def _route_answer(
         if dataset.is_demo
         else "Computed live from PostgreSQL (user-uploaded dataset)."
     )
+
+    # 0. Greeting & Help intent (never dump P&L on "hello" / "help")
+    greeting_tokens = {"hi", "hello", "hey", "yo", "sup", "hola", "namaste", "help"}
+    words = set(re.findall(r"[a-z]+", q))
+    if (
+        (words and words.issubset(greeting_tokens | {"there", "analytiq", "ai", "bot", "assistant", "please"}))
+        or any(p in q for p in ("what can you do", "how do i use", "who are you", "help me"))
+    ):
+        origin = "synthetic demo dataset" if dataset.is_demo else "uploaded real dataset"
+        provider, active_model = get_active_llm_provider()
+        mode_note = (
+            f"{provider.upper()} (**{active_model}**) is enabled for custom questions and executive summaries."
+            if provider
+            else "Running in key-free **VERIFIED SQL** mode. Add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) to `.env` for free-form custom questions."
+        )
+        return AssistantAnswerResponse(
+            question=q_raw,
+            intent="greeting_help",
+            answer=(
+                f"Hello! I am the **AnalytIQ Analytics Assistant**, connected live to **{dataset.name}** ({origin}). "
+                f"Ask me about **revenue & profit**, **top/worst products**, **regions**, **month-over-month sales changes**, "
+                f"**churn risk**, **low-stock inventory**, or **anomalies**. {mode_note}"
+            ),
+            sql_executed="-- No SQL executed for greeting/help intent.",
+            columns=[],
+            rows=[],
+            data_source_note=demo_note,
+            dataset_is_demo=dataset.is_demo,
+            suggestions=SUGGESTED_QUESTIONS,
+        )
 
     # 1. Churn risk
     if any(k in q for k in ("churn", "at risk", "leave", "retain", "retention")):
@@ -482,10 +516,12 @@ def _route_answer(
         )
 
     # 7. Optional OpenAI safe read-only text-to-SQL for custom questions
+    custom_llm_error: str | None = None
     if is_openai_enabled() and not any(
         k in q for k in ("revenue", "profit", "margin", "expense", "opex", "summary", "overview", "pnl", "p&l")
     ):
-        custom_sql = generate_readonly_sql(q_raw)
+        custom_sql, sql_err = generate_readonly_sql(q_raw)
+        custom_llm_error = sql_err
         if custom_sql:
             try:
                 res_rows = db.execute(text(custom_sql), {"dataset_id": did}).mappings().all()
@@ -496,48 +532,82 @@ def _route_answer(
                     if rows
                     else "The verified query returned 0 matching rows for this dataset."
                 )
-                narrative = synthesize_grounded_answer(q_raw, rows, baseline) if rows else baseline
+                _, active_model = get_active_llm_provider()
+                narrative, synth_err = synthesize_grounded_answer(q_raw, rows, baseline) if rows else (baseline, None)
                 return AssistantAnswerResponse(
                     question=q_raw,
-                    intent="openai_verified_sql",
+                    intent="ai_verified_sql",
                     answer=narrative or baseline,
                     sql_executed=custom_sql,
                     columns=cols,
                     rows=rows,
                     data_source_note=demo_note,
                     dataset_is_demo=dataset.is_demo,
-                    llm_enhanced=bool(narrative),
-                    llm_model=get_settings().OPENAI_MODEL if narrative else None,
+                    llm_enhanced=bool(narrative) and rows != [],
+                    llm_model=active_model if narrative and rows else None,
+                    llm_error=synth_err,
                     suggestions=SUGGESTED_QUESTIONS[:4],
                 )
-            except Exception:
+            except Exception as exc:
                 db.rollback()
+                custom_llm_error = f"Generated SQL failed: {type(exc).__name__}"
 
-    # 8. Default / Financial summary (revenue, profit, margin, expenses)
-    fin = get_financial_summary(db, dataset_id)
-    rows = [
-        {"metric": "Gross Revenue", "value": f"${fin.gross_revenue:,.2f}"},
-        {"metric": "Discounts", "value": f"${fin.total_discounts:,.2f}"},
-        {"metric": "Net Revenue", "value": f"${fin.net_revenue:,.2f}"},
-        {"metric": "COGS", "value": f"${fin.cogs:,.2f}"},
-        {"metric": "Gross Profit", "value": f"${fin.gross_profit:,.2f} ({fin.gross_margin_pct:.2f}%)"},
-        {"metric": "Operating Expenses", "value": f"${fin.operating_expenses:,.2f}"},
-        {"metric": "Net Profit", "value": f"${fin.net_profit:,.2f} ({fin.net_margin_pct:.2f}%)"},
-    ]
-    answer = (
-        f"Across **{dataset.name}**: net revenue is **${fin.net_revenue:,.2f}**, "
-        f"gross profit is **${fin.gross_profit:,.2f}** (**{fin.gross_margin_pct:.2f}%** gross margin), "
-        f"operating expenses total **${fin.operating_expenses:,.2f}**, leaving "
-        f"**${fin.net_profit:,.2f}** net profit (**{fin.net_margin_pct:.2f}%** net margin)."
-    )
+    # 8. Financial summary (only when financial terms are asked)
+    if any(
+        k in q
+        for k in (
+            "revenue", "sales", "profit", "margin", "expense", "opex",
+            "summary", "overview", "pnl", "p&l", "cost", "cogs", "discount",
+            "earn", "income", "total", "kpi", "performance", "financial",
+        )
+    ):
+        fin = get_financial_summary(db, dataset_id)
+        rows = [
+            {"metric": "Gross Revenue", "value": f"${fin.gross_revenue:,.2f}"},
+            {"metric": "Discounts", "value": f"${fin.total_discounts:,.2f}"},
+            {"metric": "Net Revenue", "value": f"${fin.net_revenue:,.2f}"},
+            {"metric": "COGS", "value": f"${fin.cogs:,.2f}"},
+            {"metric": "Gross Profit", "value": f"${fin.gross_profit:,.2f} ({fin.gross_margin_pct:.2f}%)"},
+            {"metric": "Operating Expenses", "value": f"${fin.operating_expenses:,.2f}"},
+            {"metric": "Net Profit", "value": f"${fin.net_profit:,.2f} ({fin.net_margin_pct:.2f}%)"},
+        ]
+        opex_note = (
+            ""
+            if fin.has_expense_data
+            else " (No operating-expense ledger rows were uploaded with this dataset, so Net Profit equals Gross Profit.)"
+        )
+        answer = (
+            f"Across **{dataset.name}**: net revenue is **${fin.net_revenue:,.2f}**, "
+            f"gross profit is **${fin.gross_profit:,.2f}** (**{fin.gross_margin_pct:.2f}%** gross margin), "
+            f"operating expenses total **${fin.operating_expenses:,.2f}**, leaving "
+            f"**${fin.net_profit:,.2f}** net profit (**{fin.net_margin_pct:.2f}%** net margin).{opex_note}"
+        )
+        return AssistantAnswerResponse(
+            question=q_raw,
+            intent="financial_summary",
+            answer=answer,
+            sql_executed="Aggregated P&L over orders (status != 'cancelled') and expenses for dataset_id",
+            columns=["metric", "value"],
+            rows=rows,
+            data_source_note=demo_note,
+            dataset_is_demo=dataset.is_demo,
+            suggestions=SUGGESTED_QUESTIONS,
+        )
+
+    # 9. Honest unrecognized fallback (instead of silently dumping P&L)
     return AssistantAnswerResponse(
         question=q_raw,
-        intent="financial_summary",
-        answer=answer,
-        sql_executed="Aggregated P&L over orders (status != 'cancelled') and expenses for dataset_id",
-        columns=["metric", "value"],
-        rows=rows,
+        intent="unrecognized",
+        answer=(
+            f"I couldn't match **\"{q_raw}\"** to a verified SQL query template for **{dataset.name}**. "
+            "Try clicking one of the suggested questions below (or enable `OPENAI_API_KEY` in `.env` "
+            "to handle arbitrary free-form questions via read-only text-to-SQL)."
+        ),
+        sql_executed="-- No SQL executed (unmatched intent).",
+        columns=[],
+        rows=[],
         data_source_note=demo_note,
         dataset_is_demo=dataset.is_demo,
+        llm_error=custom_llm_error,
         suggestions=SUGGESTED_QUESTIONS,
     )

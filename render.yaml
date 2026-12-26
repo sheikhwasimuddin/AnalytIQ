@@ -38,6 +38,10 @@ services:
         value: /app/data/uploads
       - key: DEMO_DATA_DIR
         value: /app/data/demo
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL

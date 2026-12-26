@@ -2,12 +2,15 @@ from app.core.config import Settings
 from app.services.openai_service import is_safe_readonly_sql
 
 
-def test_optional_openai_defaults_to_disabled():
+def test_optional_llm_defaults_to_disabled():
     s = Settings(
         DATABASE_URL="postgresql+psycopg2://u:p@localhost:5432/db",
         SECRET_KEY="x" * 32,
+        GEMINI_API_KEY=None,
         OPENAI_API_KEY=None,
     )
+    assert s.GEMINI_API_KEY is None
+    assert s.GEMINI_MODEL == "gemini-3.5-flash-lite"
     assert s.OPENAI_API_KEY is None
     assert s.OPENAI_MODEL == "gpt-4o-mini"
 

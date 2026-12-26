@@ -16,6 +16,7 @@ interface AssistantAnswer {
   dataset_is_demo: boolean;
   llm_enhanced?: boolean;
   llm_model?: string | null;
+  llm_error?: string | null;
   suggestions: string[];
 }
 
@@ -171,6 +172,12 @@ export function AssistantPage() {
                 <p className="text-sm leading-relaxed text-ink-soft dark:text-slate-200">
                   {renderBold(item.answer)}
                 </p>
+
+                {item.llm_error && (
+                  <div className="border-2 border-ink bg-amber-300 px-3 py-2 font-mono text-[11px] font-bold text-ink">
+                    FALLBACK TO VERIFIED SQL — {item.llm_error}
+                  </div>
+                )}
 
                 {showSql[idx] && (
                   <pre className="overflow-x-auto border-2 border-ink bg-ink p-4 font-mono text-[11px] leading-relaxed text-emerald-300">

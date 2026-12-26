@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 # Natural Language Analytics Assistant
 # ---------------------------------------------------------------------------
 class AssistantAskRequest(BaseModel):
-    question: str = Field(..., min_length=3, max_length=500)
+    question: str = Field(..., min_length=1, max_length=500)
 
 
 class AssistantAnswerResponse(BaseModel):
@@ -23,6 +23,7 @@ class AssistantAnswerResponse(BaseModel):
     dataset_is_demo: bool
     llm_enhanced: bool = False
     llm_model: str | None = None
+    llm_error: str | None = None
     suggestions: list[str] = []
 
 

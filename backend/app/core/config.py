@@ -37,7 +37,10 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
-    # Optional OpenAI enhancement for NL Analytics Assistant (key-free SQL mode when unset)
+    # Optional AI enhancement for NL Analytics Assistant (key-free SQL mode when unset)
+    # Gemini is preferred if GEMINI_API_KEY is set; otherwise falls back to OPENAI_API_KEY.
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     OPENAI_API_KEY: str | None = None
     OPENAI_MODEL: str = "gpt-4o-mini"
 
