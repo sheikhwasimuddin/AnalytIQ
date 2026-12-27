@@ -124,11 +124,11 @@ export function LandingPage() {
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 lg:px-8">
           <Link to="/" className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-sci font-mono text-xs font-bold text-white shadow-brutal-sm">
-              AQ
+              TQ
             </div>
             <div>
               <p className="font-display text-base font-bold uppercase tracking-tight leading-none text-ink">
-                AnalytIQ
+                TadbeerIQ
               </p>
               <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-sci">
                 RESEARCH &amp; BI PLATFORM
@@ -189,7 +189,7 @@ export function LandingPage() {
         {/* Center / Bottom Hero Content */}
         <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[1440px] px-4 py-12 lg:px-8 lg:py-16">
           <div className="pointer-events-auto max-w-2xl border-2 border-ink bg-paper-pure p-6 shadow-brutal-lg sm:p-10">
-            <p className="swiss-index mb-3">[00 // ANALYTIQ PLATFORM]</p>
+            <p className="swiss-index mb-3">[00 // TADBEERIQ PLATFORM]</p>
             <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-tight text-ink sm:text-6xl">
               Intelligence is an{" "}
               <span className="inline-block bg-sci px-2 text-white">evolving</span>{" "}
@@ -434,7 +434,7 @@ export function LandingPage() {
         </div>
         <div className="border-t-2 border-ink bg-ink px-4 py-4 font-mono text-[10px] uppercase tracking-widest text-slate-400 lg:px-8">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
-            <span>© 2026 ANALYTIQ PLATFORM · SWISS NEO-BRUTALIST EDITION</span>
+            <span>© 2026 TADBEERIQ PLATFORM · SWISS NEO-BRUTALIST EDITION</span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-sci-dark" />
               DEMO DATA CLEARLY DISTINGUISHED FROM REAL UPLOADS

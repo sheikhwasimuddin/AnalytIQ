@@ -174,7 +174,7 @@ def synthesize_grounded_answer(
 
     sample_json = json.dumps(rows[:20], default=str)
     system_prompt = (
-        "You are AnalytIQ's enterprise BI analyst. Write a concise, executive-ready answer "
+        "You are TadbeerIQ's enterprise BI analyst. Write a concise, executive-ready answer "
         "(2 to 4 sentences) using markdown bold for key figures. "
         "STRICT RULE: ONLY cite numbers, names, and dates that appear verbatim in the "
         "verified PostgreSQL JSON data below. Never invent, estimate, or alter any figure."

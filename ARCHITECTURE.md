@@ -1,4 +1,4 @@
-# AnalytIQ System Architecture
+# TadbeerIQ System Architecture
 
 ## 1. High-Level Architecture
 

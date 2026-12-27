@@ -8,7 +8,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: APP_NAME
-        value: AnalytIQ
+        value: TadbeerIQ
       - key: APP_ENV
         value: production
       - key: DEBUG

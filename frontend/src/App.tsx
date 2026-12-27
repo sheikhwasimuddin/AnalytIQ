@@ -23,7 +23,7 @@ function ProtectedWorkspace() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper p-6 dark:bg-ink-950">
         <div className="w-full max-w-md">
-          <LoadingState label="Restoring your AnalytIQ session..." />
+          <LoadingState label="Restoring your TadbeerIQ session..." />
         </div>
       </div>
     );

@@ -59,14 +59,14 @@ export function AppShell() {
     <div className="flex h-full flex-col bg-paper-pure dark:bg-ink-900">
       {/* Brand header */}
       <div className="flex h-16 items-center justify-between border-b-2 border-ink px-4 dark:border-slate-700">
-        <Link to="/" title="Back to AnalytIQ Homepage" className="flex items-center gap-2.5 overflow-hidden">
+        <Link to="/" title="Back to TadbeerIQ Homepage" className="flex items-center gap-2.5 overflow-hidden">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-sci font-mono text-sm font-bold text-white shadow-brutal-sm dark:border-white">
-            AQ
+            TQ
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
               <p className="truncate font-display text-base font-bold uppercase tracking-tight text-ink dark:text-paper">
-                AnalytIQ
+                TadbeerIQ
               </p>
               <p className="truncate font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-sci dark:text-sci-dark">
                 LAB // v1.0

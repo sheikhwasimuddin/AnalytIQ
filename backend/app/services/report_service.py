@@ -175,7 +175,7 @@ def _write_pdf_executive_report(
     banner = Table(
         [
             [
-                Paragraph("ANALYTIQ // EXECUTIVE INTELLIGENCE REPORT", title_style),
+                Paragraph("TADBEERIQ // EXECUTIVE INTELLIGENCE REPORT", title_style),
                 Paragraph(origin_label, ParagraphStyle("Tag", fontName="Helvetica-Bold", fontSize=7.5, textColor=colors.white, alignment=2)),
             ],
             [
@@ -281,7 +281,7 @@ def generate_and_record_report(
 
     report_id = uuid.uuid4()
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    filename = f"analytiq_{report_type}_{timestamp}_{str(report_id)[:8]}.{file_format}"
+    filename = f"tadbeeriq_{report_type}_{timestamp}_{str(report_id)[:8]}.{file_format}"
     out_path = REPORTS_DIR / filename
 
     if file_format == "pdf":

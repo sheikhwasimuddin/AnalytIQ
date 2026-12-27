@@ -67,7 +67,7 @@ export function ReportsPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = record.filters_json?.filename || `analytiq_${record.report_type}.${record.file_format}`;
+      link.download = record.filters_json?.filename || `tadbeeriq_${record.report_type}.${record.file_format}`;
       document.body.appendChild(link);
       link.click();
       link.remove();

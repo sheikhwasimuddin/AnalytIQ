@@ -45,11 +45,11 @@ export function AuthPage() {
         <div className="pointer-events-none relative z-10 flex items-center justify-between border-b-2 border-ink bg-paper/85 px-8 py-4 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-sci font-mono text-xs font-bold text-white shadow-brutal-sm">
-              AQ
+              TQ
             </div>
             <div>
               <p className="font-display text-lg font-bold uppercase tracking-tight text-ink">
-                AnalytIQ
+                TadbeerIQ
               </p>
               <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-sci">
                 INTELLIGENCE &amp; PREDICTIVE LAB
@@ -94,7 +94,7 @@ export function AuthPage() {
               </h2>
             </div>
             <div className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-sci font-mono text-xs font-bold text-white lg:hidden">
-              AQ
+              TQ
             </div>
           </div>
 
@@ -124,7 +124,7 @@ export function AuthPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@analytiq.io"
+                placeholder="name@company.com"
                 className="input-field"
               />
             </div>

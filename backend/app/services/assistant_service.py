@@ -97,7 +97,7 @@ def _route_answer(
     greeting_tokens = {"hi", "hello", "hey", "yo", "sup", "hola", "namaste", "help"}
     words = set(re.findall(r"[a-z]+", q))
     if (
-        (words and words.issubset(greeting_tokens | {"there", "analytiq", "ai", "bot", "assistant", "please"}))
+        (words and words.issubset(greeting_tokens | {"there", "tadbeeriq", "analytiq", "ai", "bot", "assistant", "please"}))
         or any(p in q for p in ("what can you do", "how do i use", "who are you", "help me"))
     ):
         origin = "synthetic demo dataset" if dataset.is_demo else "uploaded real dataset"
@@ -111,7 +111,7 @@ def _route_answer(
             question=q_raw,
             intent="greeting_help",
             answer=(
-                f"Hello! I am the **AnalytIQ Analytics Assistant**, connected live to **{dataset.name}** ({origin}). "
+                f"Hello! I am the **TadbeerIQ Analytics Assistant**, connected live to **{dataset.name}** ({origin}). "
                 f"Ask me about **revenue & profit**, **top/worst products**, **regions**, **month-over-month sales changes**, "
                 f"**churn risk**, **low-stock inventory**, or **anomalies**. {mode_note}"
             ),

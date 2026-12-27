@@ -77,7 +77,7 @@ class ETLJobDetailResponse(ETLJobResponse):
 
 
 class SeedDemoRequest(BaseModel):
-    name: str = "AnalytIQ Retail Demo Dataset"
+    name: str = "TadbeerIQ Retail Demo Dataset"
     seed: int = 42
     num_customers: int = 600
     num_products: int = 80

@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "AnalytIQ"
+    APP_NAME: str = "TadbeerIQ"
     APP_ENV: str = "development"
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
@@ -60,7 +60,7 @@ class Settings(BaseSettings):
         )
         if not value or not value.startswith(allowed_prefixes):
             raise ValueError(
-                "AnalytIQ requires a PostgreSQL DATABASE_URL "
+                "TadbeerIQ requires a PostgreSQL DATABASE_URL "
                 "(starting with postgresql:// or postgresql+psycopg2://). "
                 "SQLite and other databases are not supported."
             )

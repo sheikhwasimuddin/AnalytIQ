@@ -1,6 +1,6 @@
-# AnalytIQ — Enterprise Intelligence & Predictive Analytics Platform
+# TadbeerIQ — Enterprise Intelligence & Predictive Analytics Platform
 
-AnalytIQ is an end-to-end enterprise data analytics, data engineering, and predictive intelligence platform designed in a **Swiss Scientific Research Lab × Neo-Brutalist** visual system (`#F7F8FA` Paper White · `#101114` Ink Black · `#004CFF` Scientific Blue · `#DDE1E8` Light Gray).
+TadbeerIQ is an end-to-end enterprise data analytics, data engineering, and predictive intelligence platform designed in a **Swiss Scientific Research Lab × Neo-Brutalist** visual system (`#F7F8FA` Paper White · `#101114` Ink Black · `#004CFF` Scientific Blue · `#DDE1E8` Light Gray).
 
 > **Build Status:** **All 5 Core Modules Complete & Verified Live on PostgreSQL 16!**
 
