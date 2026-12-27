@@ -16,12 +16,14 @@ import { ChartCard } from "../components/ChartCard";
 import { DataTable, type ColumnDef } from "../components/DataTable";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
+import { useChartTheme } from "../hooks/useChartTheme";
 import { api, extractApiError } from "../lib/api";
-import { BRUTAL_TOOLTIP_STYLE, formatCurrency, formatDate, formatNumber, formatPct } from "../lib/format";
+import { formatCurrency, formatDate, formatNumber, formatPct } from "../lib/format";
 import type { OrderTableRow, PaginatedResponse, SalesFilters, SalesOverview } from "../types/api";
 
 export function SalesAnalyticsPage() {
   const { activeDataset } = useDataset();
+  const ct = useChartTheme();
   const [filters, setFilters] = useState<SalesFilters | null>(null);
   const [region, setRegion] = useState("");
   const [category, setCategory] = useState("");
@@ -220,34 +222,34 @@ export function SalesAnalyticsPage() {
               <div className="h-[310px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={overview.monthly_series}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                    <XAxis dataKey="period" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                    <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                    <XAxis dataKey="period" tick={ct.tickStyle} stroke={ct.axis} />
                     <YAxis
                       yAxisId="left"
                       tickFormatter={(v) => formatCurrency(v, true)}
-                      tick={{ fontSize: 11 }}
-                      stroke="#94a3b8"
+                      tick={ct.tickStyle}
+                      stroke={ct.axis}
                       width={64}
                     />
                     <YAxis
                       yAxisId="right"
                       orientation="right"
                       tickFormatter={(v) => `${v}%`}
-                      tick={{ fontSize: 11 }}
-                      stroke="#f59e0b"
+                      tick={ct.tickStyle}
+                      stroke={ct.amber}
                       width={48}
                     />
-                    <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
-                    <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
-                    <Bar yAxisId="left" dataKey="revenue" name="Revenue ($)" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                    <Tooltip contentStyle={ct.tooltipStyle} />
+                    <Legend wrapperStyle={ct.legendStyle} />
+                    <Bar yAxisId="left" dataKey="revenue" name="Revenue ($)" fill={ct.primary} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                     <Line
                       yAxisId="right"
                       type="monotone"
                       dataKey="growth_pct"
                       name="MoM Growth (%)"
-                      stroke="#101114"
-                      strokeWidth={2}
-                      dot={{ r: 2.5, fill: "#101114" }}
+                      stroke={ct.secondary}
+                      strokeWidth={2.2}
+                      dot={{ r: 2.5, fill: ct.secondary }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
@@ -302,20 +304,20 @@ export function SalesAnalyticsPage() {
               <div className="h-[290px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={overview.top_products} layout="vertical" margin={{ left: 10, right: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                    <XAxis type="number" tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                    <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                    <XAxis type="number" tickFormatter={(v) => formatCurrency(v, true)} tick={ct.tickStyle} stroke={ct.axis} />
                     <YAxis
                       type="category"
                       dataKey="product_name"
                       width={135}
-                      tick={{ fontSize: 11 }}
-                      stroke="#94a3b8"
+                      tick={ct.tickStyle}
+                      stroke={ct.axis}
                     />
                     <Tooltip
                       formatter={(v: number) => formatCurrency(v)}
-                      contentStyle={BRUTAL_TOOLTIP_STYLE}
+                      contentStyle={ct.tooltipStyle}
                     />
-                    <Bar dataKey="revenue" name="Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="revenue" name="Revenue" fill={ct.primary} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -325,20 +327,20 @@ export function SalesAnalyticsPage() {
               <div className="h-[290px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={overview.worst_products} layout="vertical" margin={{ left: 10, right: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                    <XAxis type="number" tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                    <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                    <XAxis type="number" tickFormatter={(v) => formatCurrency(v, true)} tick={ct.tickStyle} stroke={ct.axis} />
                     <YAxis
                       type="category"
                       dataKey="product_name"
                       width={135}
-                      tick={{ fontSize: 11 }}
-                      stroke="#94a3b8"
+                      tick={ct.tickStyle}
+                      stroke={ct.axis}
                     />
                     <Tooltip
                       formatter={(v: number) => formatCurrency(v)}
-                      contentStyle={BRUTAL_TOOLTIP_STYLE}
+                      contentStyle={ct.tooltipStyle}
                     />
-                    <Bar dataKey="revenue" name="Revenue" fill="#101114" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="revenue" name="Revenue" fill={ct.secondary} radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -18,14 +18,16 @@ import { Badge } from "../components/Badge";
 import { ChartCard } from "../components/ChartCard";
 import { EmptyDatasetState, ErrorState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
+import { useChartTheme } from "../hooks/useChartTheme";
 import { api, extractApiError } from "../lib/api";
-import { BRUTAL_TOOLTIP_STYLE, formatCurrency, formatDate, formatPct } from "../lib/format";
+import { formatCurrency, formatDate, formatPct } from "../lib/format";
 import type { MLModelRunSummary, MLRunDetail, PaginatedResponse } from "../types/api";
 
 type Tab = "forecast" | "churn" | "anomaly";
 
 export function PredictiveAnalyticsPage() {
   const { activeDataset } = useDataset();
+  const ct = useChartTheme();
   const [tab, setTab] = useState<Tab>("forecast");
   const [runs, setRuns] = useState<MLModelRunSummary[]>([]);
   const [forecastRun, setForecastRun] = useState<MLRunDetail | null>(null);
@@ -260,28 +262,28 @@ export function PredictiveAnalyticsPage() {
                   <div className="h-[340px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <ComposedChart data={forecastSeries}>
-                        <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                        <XAxis dataKey="date" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                        <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" width={68} />
-                        <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
-                        <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
+                        <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                        <XAxis dataKey="date" tick={ct.tickStyle} stroke={ct.axis} />
+                        <YAxis tick={ct.tickStyle} stroke={ct.axis} width={68} />
+                        <Tooltip contentStyle={ct.tooltipStyle} />
+                        <Legend wrapperStyle={ct.legendStyle} />
                         <Area
                           type="monotone"
                           dataKey="upper"
                           name="90% Upper"
                           stroke="none"
-                          fill="#004CFF"
-                          fillOpacity={0.14}
+                          fill={ct.primary}
+                          fillOpacity={0.16}
                         />
-                        <Line type="monotone" dataKey="actual" name="Actual" stroke="#101114" strokeWidth={2.5} dot={{ r: 3, fill: "#101114" }} />
+                        <Line type="monotone" dataKey="actual" name="Actual" stroke={ct.secondary} strokeWidth={2.5} dot={{ r: 3, fill: ct.secondary }} />
                         <Line
                           type="monotone"
                           dataKey="predicted"
                           name="Predicted / Forecast"
-                          stroke="#004CFF"
+                          stroke={ct.primary}
                           strokeWidth={2.5}
                           strokeDasharray="6 4"
-                          dot={{ r: 3, fill: "#004CFF" }}
+                          dot={{ r: 3, fill: ct.primary }}
                         />
                       </ComposedChart>
                     </ResponsiveContainer>
@@ -292,11 +294,11 @@ export function PredictiveAnalyticsPage() {
                   <div className="h-[340px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={forecastRun.run.feature_importances} layout="vertical" margin={{ left: 10 }}>
-                        <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                        <XAxis type="number" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                        <YAxis type="category" dataKey="feature" width={95} tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                        <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
-                        <Bar dataKey="importance" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                        <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                        <XAxis type="number" tick={ct.tickStyle} stroke={ct.axis} />
+                        <YAxis type="category" dataKey="feature" width={95} tick={ct.tickStyle} stroke={ct.axis} />
+                        <Tooltip contentStyle={ct.tooltipStyle} />
+                        <Bar dataKey="importance" fill={ct.primary} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -350,11 +352,11 @@ export function PredictiveAnalyticsPage() {
                   <div className="h-[260px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={churnRun.run.feature_importances.slice(0, 8)} layout="vertical" margin={{ left: 10 }}>
-                        <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                        <XAxis type="number" tick={{ fontSize: 10 }} stroke="#94a3b8" />
-                        <YAxis type="category" dataKey="feature" width={120} tick={{ fontSize: 10 }} stroke="#94a3b8" />
-                        <Tooltip contentStyle={BRUTAL_TOOLTIP_STYLE} />
-                        <Bar dataKey="importance" fill="#E11D48" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                        <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                        <XAxis type="number" tick={ct.tickStyle} stroke={ct.axis} />
+                        <YAxis type="category" dataKey="feature" width={120} tick={ct.tickStyle} stroke={ct.axis} />
+                        <Tooltip contentStyle={ct.tooltipStyle} />
+                        <Bar dataKey="importance" fill={ct.rose} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -365,11 +367,11 @@ export function PredictiveAnalyticsPage() {
                     {rocPoints.length > 0 ? (
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={rocPoints}>
-                          <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                          <XAxis dataKey="fpr" type="number" domain={[0, 1]} tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                          <YAxis dataKey="tpr" type="number" domain={[0, 1]} tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                          <Tooltip />
-                          <Line type="monotone" dataKey="tpr" name="TPR" stroke="#6366f1" strokeWidth={2.5} dot={false} />
+                          <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                          <XAxis dataKey="fpr" type="number" domain={[0, 1]} tick={ct.tickStyle} stroke={ct.axis} />
+                          <YAxis dataKey="tpr" type="number" domain={[0, 1]} tick={ct.tickStyle} stroke={ct.axis} />
+                          <Tooltip contentStyle={ct.tooltipStyle} />
+                          <Line type="monotone" dataKey="tpr" name="TPR" stroke={ct.primary} strokeWidth={2.5} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
                     ) : (

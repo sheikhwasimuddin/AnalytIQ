@@ -7,12 +7,14 @@ import { DataTable, type ColumnDef } from "../components/DataTable";
 import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
+import { useChartTheme } from "../hooks/useChartTheme";
 import { api, extractApiError } from "../lib/api";
-import { BRUTAL_TOOLTIP_STYLE, formatCurrency, formatNumber } from "../lib/format";
+import { formatCurrency, formatNumber } from "../lib/format";
 import type { InventoryProductRow, InventorySummary, PaginatedResponse } from "../types/api";
 
 export function InventoryAnalyticsPage() {
   const { activeDataset } = useDataset();
+  const ct = useChartTheme();
   const [summary, setSummary] = useState<InventorySummary | null>(null);
   const [products, setProducts] = useState<PaginatedResponse<InventoryProductRow> | null>(null);
   const [loading, setLoading] = useState(false);
@@ -168,14 +170,14 @@ export function InventoryAnalyticsPage() {
             <div className="h-[290px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={summary.category_inventory}>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                  <XAxis dataKey="category" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                  <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" width={68} />
+                  <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                  <XAxis dataKey="category" tick={ct.tickStyle} stroke={ct.axis} />
+                  <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={ct.tickStyle} stroke={ct.axis} width={68} />
                   <Tooltip
                     formatter={(v: number) => formatCurrency(v)}
-                    contentStyle={BRUTAL_TOOLTIP_STYLE}
+                    contentStyle={ct.tooltipStyle}
                   />
-                  <Bar dataKey="stock_value" name="Stock Value" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="stock_value" name="Stock Value" fill={ct.primary} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

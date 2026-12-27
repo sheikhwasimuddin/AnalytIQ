@@ -16,8 +16,9 @@ import { DataTable, type ColumnDef } from "../components/DataTable";
 import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
+import { useChartTheme } from "../hooks/useChartTheme";
 import { api, extractApiError } from "../lib/api";
-import { BRUTAL_TOOLTIP_STYLE, CHART_COLORS, formatCurrency, formatNumber, formatPct } from "../lib/format";
+import { formatCurrency, formatNumber, formatPct } from "../lib/format";
 import type { CustomerRFMRow, CustomerSummary, PaginatedResponse } from "../types/api";
 
 const COHORT_MONTHS = ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11"];
@@ -34,6 +35,7 @@ function heatColor(pct: number | undefined): string {
 
 export function CustomerIntelligencePage() {
   const { activeDataset } = useDataset();
+  const ct = useChartTheme();
   const [summary, setSummary] = useState<CustomerSummary | null>(null);
   const [rfmPage, setRfmPage] = useState<PaginatedResponse<CustomerRFMRow> | null>(null);
   const [loading, setLoading] = useState(false);
@@ -203,16 +205,16 @@ export function CustomerIntelligencePage() {
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={summary.segments} layout="vertical" margin={{ left: 16, right: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                    <XAxis type="number" tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                    <YAxis type="category" dataKey="segment" width={125} tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                    <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                    <XAxis type="number" tickFormatter={(v) => formatCurrency(v, true)} tick={ct.tickStyle} stroke={ct.axis} />
+                    <YAxis type="category" dataKey="segment" width={125} tick={ct.tickStyle} stroke={ct.axis} />
                     <Tooltip
                       formatter={(v: number) => formatCurrency(v)}
-                      contentStyle={BRUTAL_TOOLTIP_STYLE}
+                      contentStyle={ct.tooltipStyle}
                     />
-                    <Bar dataKey="total_revenue" name="Revenue" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]}>
+                    <Bar dataKey="total_revenue" name="Revenue" stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]}>
                       {summary.segments.map((_, i) => (
-                        <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                        <Cell key={i} fill={ct.palette[i % ct.palette.length]} />
                       ))}
                     </Bar>
                   </BarChart>

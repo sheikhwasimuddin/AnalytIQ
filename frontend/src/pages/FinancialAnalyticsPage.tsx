@@ -19,12 +19,14 @@ import { ChartCard } from "../components/ChartCard";
 import { KpiCard } from "../components/KpiCard";
 import { EmptyDatasetState, ErrorState, LoadingState } from "../components/States";
 import { useDataset } from "../context/DatasetContext";
+import { useChartTheme } from "../hooks/useChartTheme";
 import { api, extractApiError } from "../lib/api";
-import { BRUTAL_TOOLTIP_STYLE, CHART_COLORS, formatCurrency, formatPct } from "../lib/format";
+import { formatCurrency, formatPct } from "../lib/format";
 import type { FinancialSummary } from "../types/api";
 
 export function FinancialAnalyticsPage() {
   const { activeDataset } = useDataset();
+  const ct = useChartTheme();
   const [data, setData] = useState<FinancialSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,17 +79,17 @@ export function FinancialAnalyticsPage() {
             <div className="h-[340px]">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={data.monthly_pnl}>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                  <XAxis dataKey="period" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                  <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" width={68} />
+                  <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                  <XAxis dataKey="period" tick={ct.tickStyle} stroke={ct.axis} />
+                  <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={ct.tickStyle} stroke={ct.axis} width={68} />
                   <Tooltip
                     formatter={(v: number, name: string) => [formatCurrency(v), name]}
-                    contentStyle={BRUTAL_TOOLTIP_STYLE}
+                    contentStyle={ct.tooltipStyle}
                   />
-                  <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
-                  <Bar dataKey="net_revenue" name="Net Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="operating_expenses" name="OpEx" fill="#D97706" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
-                  <Line type="monotone" dataKey="net_profit" name="Net Profit" stroke="#101114" strokeWidth={2.5} dot={{ r: 3, fill: "#101114" }} />
+                  <Legend wrapperStyle={ct.legendStyle} />
+                  <Bar dataKey="net_revenue" name="Net Revenue" fill={ct.primary} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="operating_expenses" name="OpEx" fill={ct.amber} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                  <Line type="monotone" dataKey="net_profit" name="Net Profit" stroke={ct.secondary} strokeWidth={2.5} dot={{ r: 3, fill: ct.secondary }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -98,16 +100,16 @@ export function FinancialAnalyticsPage() {
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.category_profitability} margin={{ left: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.18} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                    <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={{ fontSize: 11 }} stroke="#94a3b8" width={64} />
+                    <CartesianGrid strokeDasharray="2 2" stroke={ct.grid} />
+                    <XAxis dataKey="name" tick={ct.tickStyle} stroke={ct.axis} />
+                    <YAxis tickFormatter={(v) => formatCurrency(v, true)} tick={ct.tickStyle} stroke={ct.axis} width={64} />
                     <Tooltip
                       formatter={(v: number, name: string) => [formatCurrency(v), name]}
-                      contentStyle={BRUTAL_TOOLTIP_STYLE}
+                      contentStyle={ct.tooltipStyle}
                     />
-                    <Legend wrapperStyle={{ fontSize: 11, fontFamily: "JetBrains Mono" }} />
-                    <Bar dataKey="revenue" name="Revenue" fill="#004CFF" stroke="#101114" strokeWidth={1.2} radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="profit" name="Gross Profit" fill="#101114" radius={[0, 0, 0, 0]} />
+                    <Legend wrapperStyle={ct.legendStyle} />
+                    <Bar dataKey="revenue" name="Revenue" fill={ct.primary} stroke={ct.barStroke} strokeWidth={1.2} radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="profit" name="Gross Profit" fill={ct.secondary} radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -118,19 +120,19 @@ export function FinancialAnalyticsPage() {
                 <div className="grid h-[300px] items-center gap-4 sm:grid-cols-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={data.expense_breakdown} dataKey="total_amount" nameKey="category" innerRadius={56} outerRadius={92} paddingAngle={3}>
+                      <Pie data={data.expense_breakdown} dataKey="total_amount" nameKey="category" innerRadius={56} outerRadius={92} paddingAngle={3} stroke={ct.barStroke} strokeWidth={1.2}>
                         {data.expense_breakdown.map((_, i) => (
-                          <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                          <Cell key={i} fill={ct.palette[i % ct.palette.length]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                      <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={ct.tooltipStyle} />
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="space-y-2.5">
                     {data.expense_breakdown.map((e, i) => (
                       <div key={e.category} className="flex items-center justify-between gap-2 text-xs">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }} />
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: ct.palette[i % ct.palette.length] }} />
                           <span className="truncate text-slate-700 dark:text-slate-300">{e.category}</span>
                         </div>
                         <span className="shrink-0 font-semibold text-slate-900 dark:text-white">
